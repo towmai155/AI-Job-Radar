@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Secrets and runtime data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+logs/
+storage/
+docx_qa_output/
+docs/archive/
+evals/ragas/runs/
+evals/ragas/reports/
+.tmp-ragas-install/
+.pip-cache-ragas/
+*.log
+*.sqlite*
+*.db
+
+# Browser and model artifacts
+test-results/
+models/
+model_cache/
+.cache/
+
+# Frontend
+node_modules/
+apps/web/dist/
+apps/web/.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

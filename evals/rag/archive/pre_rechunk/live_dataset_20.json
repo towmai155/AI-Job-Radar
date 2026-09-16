@@ -1,0 +1,26 @@
+{
+  "user_id": "11111111-1111-4111-8111-111111111111",
+  "k": 5,
+  "queries": [
+    {"id": "py-01", "query": "FastAPI 请求会经过哪些生命周期阶段？", "relevant_chunk_ids": ["5de86f46-4c53-4147-baff-a031e752c547"]},
+    {"id": "py-02", "query": "FastAPI 的 yield 依赖如何管理数据库会话生命周期？", "relevant_chunk_ids": ["efa4a095-7dae-41b8-9c39-ce0af4571d3f"]},
+    {"id": "py-03", "query": "Python 异步批量任务如何使用信号量和超时控制并发？", "relevant_chunk_ids": ["c7b340e0-bcb1-4e66-bdc3-1fcfab9c0c04"]},
+    {"id": "py-04", "query": "后端可观测性应该记录哪些日志、指标和链路追踪字段？", "relevant_chunk_ids": ["f99f08f0-e581-4a7a-9e19-9c37afeafd07"]},
+    {"id": "py-05", "query": "RAG 项目的单元测试、集成测试和端到端测试如何分层？", "relevant_chunk_ids": ["c81fddbd-898d-4b01-a6f7-4adba8dd41e0"]},
+    {"id": "rag-01", "query": "一个完整 RAG 在线和离线链路包含哪些阶段？", "relevant_chunk_ids": ["b619f627-61c3-4c37-9311-e687efb70612"]},
+    {"id": "rag-02", "query": "选择 Embedding 模型时为什么需要考虑语言、维度和索引重建？", "relevant_chunk_ids": ["bfbed579-aec1-48f8-a8f9-02695a21fa57"]},
+    {"id": "rag-03", "query": "HNSW 和 IVF 向量索引在召回率、延迟和内存上如何取舍？", "relevant_chunk_ids": ["ec3408f0-4801-458a-9b55-691e131c5c24"]},
+    {"id": "rag-04", "query": "混合检索中的 RRF 为什么不要求不同检索器分数同尺度？", "relevant_chunk_ids": ["5b210827-40aa-4ad2-be89-274a797b9ed6"]},
+    {"id": "rag-05", "query": "Parent Child Retrieval 如何兼顾小块定位和大块上下文？", "relevant_chunk_ids": ["efff09ae-77be-44ad-8c65-ee1c61bbd288"]},
+    {"id": "rag-06", "query": "查询改写时为什么原始 Query 也必须参与召回？", "relevant_chunk_ids": ["4d66e17b-e0cb-4316-abbb-7ce686a133cc"]},
+    {"id": "rag-07", "query": "Ragas 的 Context Recall 和 Context Precision 分别衡量什么？", "relevant_chunk_ids": ["7cd6c138-5a1f-445a-8b20-f62d286d780b", "0246587c-eedb-45d9-b7f7-3da07271644c"]},
+    {"id": "agent-01", "query": "AI Agent 的模型、工具、状态和记忆分别承担什么职责？", "relevant_chunk_ids": ["4f322411-5d81-4904-b3a8-08457e48ddef"]},
+    {"id": "agent-02", "query": "为什么不能直接执行模型生成的 SQL、Shell 或 URL？", "relevant_chunk_ids": ["ba577a64-c0e0-4d11-a559-97490a39d47c"]},
+    {"id": "agent-03", "query": "Agent 的 Working Memory 为什么不能把完整历史消息每步都带入？", "relevant_chunk_ids": ["d6ece98f-6d2b-4d43-b40c-043106f364d2"]},
+    {"id": "agent-04", "query": "为什么工具返回 HTTP 200 后仍要验证业务结果？", "relevant_chunk_ids": ["6e098c75-fc32-44ac-a680-3ce6bc836389"]},
+    {"id": "agent-05", "query": "Agent 在哪些场景需要 Human-in-the-Loop 人工确认？", "relevant_chunk_ids": ["a3bded18-7519-41fe-b681-88d8fa7f182e"]},
+    {"id": "fastapi-01", "query": "AI 后端为什么要把 Router、Service 和 Client 分层？", "relevant_chunk_ids": ["51e62b5a-527a-4374-a087-705bcecef06d"]},
+    {"id": "fastapi-02", "query": "模型调用重试为什么要使用指数退避和随机抖动？", "relevant_chunk_ids": ["575f4dab-4664-4646-8331-22b53d634331"]},
+    {"id": "fastapi-03", "query": "AI 接口限流为什么要同时考虑请求数、并发数和 Token 量？", "relevant_chunk_ids": ["48676b18-46d4-4452-8601-512d6ba7ddd1"]}
+  ]
+}

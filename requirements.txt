@@ -1,0 +1,3 @@
+# Runtime dependencies are declared in pyproject.toml and installed with uv.
+# This compatibility file lets existing pip-based environments install the project.
+.

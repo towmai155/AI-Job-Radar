@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Variable", "Noto Sans SC", sans-serif;
+  --font-serif: "IBM Plex Sans Variable", "Noto Sans SC", sans-serif;
+}
+
+:root {
+  color: #eef2ff;
+  background: #050711;
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+  background: #050711;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid #7a84ff;
+  outline-offset: 2px;
+}
+::selection {
+  color: #fff;
+  background: #5965f3;
+}
+
+.console-surface input,
+.console-surface textarea,
+.console-surface select {
+  color-scheme: dark;
+}
+
+/* Legacy Phase 4–6 feature views inherit the console vocabulary. */
+.console-surface .bg-white,
+.console-surface .bg-stone-50,
+.console-surface .bg-stone-100 {
+  background-color: #080b16 !important;
+}
+.console-surface .bg-stone-900 {
+  background-color: #070a14 !important;
+}
+.console-surface .text-stone-950,
+.console-surface .text-stone-900,
+.console-surface .text-stone-800,
+.console-surface .text-stone-700 {
+  color: #eef2ff !important;
+}
+.console-surface .text-stone-600,
+.console-surface .text-stone-500,
+.console-surface .text-stone-400 {
+  color: #8d97ad !important;
+}
+.console-surface .border-stone-300,
+.console-surface .border-stone-200,
+.console-surface .ring-stone-300 {
+  border-color: #202941 !important;
+  --tw-ring-color: #202941 !important;
+}
+.console-surface .divide-stone-200 > :not(:last-child) {
+  border-color: #1c2439 !important;
+}
+.console-surface .hover\:bg-stone-50:hover,
+.console-surface .hover\:bg-stone-900:hover {
+  background-color: #111629 !important;
+}
+.console-surface .bg-orange-50 {
+  background-color: #302416 !important;
+}
+.console-surface .border-orange-200 {
+  border-color: #5a3d1d !important;
+}
+.console-surface .text-orange-950,
+.console-surface .text-orange-800,
+.console-surface .text-orange-700,
+.console-surface .text-orange-600 {
+  color: #f6b85e !important;
+}
+.console-surface .font-serif {
+  font-family: var(--font-sans) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

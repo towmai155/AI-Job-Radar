@@ -1,0 +1,2173 @@
+{
+  "user_id": "11111111-1111-4111-8111-111111111111",
+  "query_count": 30,
+  "k": 5,
+  "metrics": {
+    "Recall@5": 0.9833333333333333,
+    "MRR": 0.7944444444444445,
+    "nDCG@5": 0.8343218489255222
+  },
+  "queries": [
+    {
+      "id": "py-01",
+      "query": "FastAPI 请求会经过哪些生命周期阶段？",
+      "rewritten_queries": [
+        "FastAPI 请求会经过哪些生命周期阶段？",
+        "fastapi 请求 会 经过 哪些 生命 周期 生命周期 阶段"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "5de86f46-4c53-4147-baff-a031e752c547"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "5de86f46-4c53-4147-baff-a031e752c547",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7289171274528322,
+          "bm25_score": 22.817074470804965,
+          "content_preview": "档的业务数据结构。\n**常见误区**\n- 所有字段都写成 Optional，导致接口契约失去约束。\n## PY-TK-004 FastAPI 请求生命周期\n**检索关键词**：FastAPI, ASG\n档的业务数据结构。\n**常见误区**\n- 所有字段都写成 Optional，导致接口契约失去约束。\n## PY-TK-"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "51e62b5a-527a-4374-a087-705bcecef06d",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06400409626216078,
+          "dense_similarity": 0.6486432342912706,
+          "bm25_score": 15.330987651458033,
+          "content_preview": ", service, client\n**核心结论**：AI 接口应把 HTTP 协议、业务编排、检索、模型调用和数据访问分离，避免路由函数变成无法测试的大流程。\n**关键知识**\n- Router 负\n, service, client\n**核心结论**：AI 接口应把 HTTP 协议、业务编排、检索、模型调用和数据访"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "95e324bc-b587-427b-9b58-22b9f1284271",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06400409626216078,
+          "dense_similarity": 0.6313715577125594,
+          "bm25_score": 19.448497481642356,
+          "content_preview": "`AnswerResponse`，限制 top_k、temperature 和 filter 的合法范围。\n**面试表达**：Pydantic 不只是自动报错，它把不可信输入转换为明确、可测试、可生成文档的业务数据结构。\n**常见误区**\n- 所有字段都写成 Optional，导致接口契约失去约束。\n## PY-TK-"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "9a8844c6-4f75-4c76-9ed0-23293c794450",
+          "document_id": "25743569-aec0-4650-b619-2738375320f0",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06112736900780379,
+          "dense_similarity": 0.538519338921289,
+          "bm25_score": 15.026350393973823,
+          "content_preview": "依赖注入？\n**检索关键词**：dependency injection, Depends\n**标准回答**：依赖注入让业务函数只声明所需对象，由外部框架负责创建和传入。它降低耦合，便于生命周期管理、\n依赖注入？\n**检索关键词**：dependency injection, Depends\n**标准回答**：依赖注入"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a1eea7db-8560-4b12-b6d9-70e338d3d254",
+          "document_id": "25743569-aec0-4650-b619-2738375320f0",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.0584288260758849,
+          "dense_similarity": 0.5705894231796306,
+          "bm25_score": 6.272313805394508,
+          "content_preview": "何用 contextlib 实现？\n- 异步上下文管理器有什么区别？\n**项目结合**：数据库事务、流式 HTTP 响应和链路追踪都通过上下文管理保证释放。\n**易错点**\n- 只在成功路径释放资源。\n何用 contextlib 实现？\n- 异步上下文管理器有什么区别？\n**项目结合**：数据库事务、流式 HTTP 响"
+        }
+      ]
+    },
+    {
+      "id": "py-02",
+      "query": "FastAPI 的 yield 依赖如何管理数据库会话生命周期？",
+      "rewritten_queries": [
+        "FastAPI 的 yield 依赖如何管理数据库会话生命周期？",
+        "fastapi 的 yield 依赖 如何 管理 数据 据库 数据库 会话 生命 周期 生命周期"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "ndcg@5": 0.5,
+      "expected_chunk_ids": [
+        "efa4a095-7dae-41b8-9c39-ce0af4571d3f"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "5de86f46-4c53-4147-baff-a031e752c547",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06504494976203068,
+          "dense_similarity": 0.6535038753299777,
+          "bm25_score": 34.4002022982575,
+          "content_preview": "档的业务数据结构。\n**常见误区**\n- 所有字段都写成 Optional，导致接口契约失去约束。\n## PY-TK-004 FastAPI 请求生命周期\n**检索关键词**：FastAPI, ASG\n档的业务数据结构。\n**常见误区**\n- 所有字段都写成 Optional，导致接口契约失去约束。\n## PY-TK-"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "51e62b5a-527a-4374-a087-705bcecef06d",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.0630272952853598,
+          "dense_similarity": 0.5773368133701804,
+          "bm25_score": 22.08222487949155,
+          "content_preview": ", service, client\n**核心结论**：AI 接口应把 HTTP 协议、业务编排、检索、模型调用和数据访问分离，避免路由函数变成无法测试的大流程。\n**关键知识**\n- Router 负\n, service, client\n**核心结论**：AI 接口应把 HTTP 协议、业务编排、检索、模型调用和数据访"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "efa4a095-7dae-41b8-9c39-ce0af4571d3f",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06201923076923077,
+          "dense_similarity": 0.5780639303884558,
+          "bm25_score": 18.484987076875456,
+          "content_preview": "作为应用级资源复用；数据库会话通常按请求创建。\n- 依赖可以嵌套，用于当前用户、权限校验、租户解析和配置。\n- 测试时可以覆盖依赖，替换为 FakeLLM、内存仓库或测试数据库。\n**项目落地**：生\n作为应用级资源复用；数据库会话通常按请求创建。\n- 依赖可以嵌套，用于当前用户、权限校验、租户解析和配置。\n- 测试时"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "8dfdc001-4b8b-4c43-bfe3-d6e97b61e82e",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.061596778014688464,
+          "dense_similarity": 0.5979694128036499,
+          "bm25_score": 16.741484479176442,
+          "content_preview": "声明自己需要什么，由框架负责构造、复用和清理资源，从而降低耦合并提升测试能力。\n**关键知识**\n- `yield` 型依赖可以在请求前创建资源，在请求后统一关闭或回滚。\n- 连接池、HTTP 客户端可作为应用级资源复用；数据库会话通常按请求创建。\n- 依赖可以嵌套，用于当前用户、权限校验、租户解析和配置。\n- 测试时"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "e18fd467-5fb6-49f2-b809-f7971e8820af",
+          "document_id": "25743569-aec0-4650-b619-2738375320f0",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.059719427677174156,
+          "dense_similarity": 0.5246586486900667,
+          "bm25_score": 21.471443521766002,
+          "content_preview": " 模型分开？\n**项目结合**：限制 top_k、温度、会话 ID、过滤条件和工具参数，防止异常输入放大成本。\n**易错点**\n- 把所有字段都定义成 Optional。\n## PY-Q-011 什么是依赖注入？\n**检索关键词**：dependency injection, Depends\n**标准回答**：依赖注入"
+        }
+      ]
+    },
+    {
+      "id": "py-03",
+      "query": "Python 异步批量任务如何使用信号量和超时控制并发？",
+      "rewritten_queries": [
+        "Python 异步批量任务如何使用信号量和超时控制并发？",
+        "python 异步 批量 任务 如何 使用 信号 信号量 和 超时 控制 并发"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.5,
+      "ndcg@5": 0.6309297535714575,
+      "expected_chunk_ids": [
+        "c7b340e0-bcb1-4e66-bdc3-1fcfab9c0c04"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "b18e712e-ccd5-45a3-8256-8710e59dad10",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06504494976203068,
+          "dense_similarity": 0.779413786004336,
+          "bm25_score": 23.923979290927882,
+          "content_preview": "*面试表达**：我会先判断瓶颈是 I/O 还是 CPU，再选择协程、线程、进程或后台任务。\n**常见误区**\n- 认为函数加上 `async` 就一定更快。\n## PY-TK-007 异步并发控制\n**检索关键词**：Semaphore, gather, TaskGroup, timeout, cancellation"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "c7b340e0-bcb1-4e66-bdc3-1fcfab9c0c04",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06504494976203068,
+          "dense_similarity": 0.6461681549348692,
+          "bm25_score": 25.67398018282716,
+          "content_preview": "检索关键词**：Semaphore, gather, TaskGroup, timeout, cancellation\n**核心结论**：并发必须受超时、信号量、连接池和下游配额约束，无限制并发会把压\n检索关键词**：Semaphore, gather, TaskGroup, timeout, cancellation"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "4d59bbc1-b0a1-4614-8b97-72d10b27dfff",
+          "document_id": "25743569-aec0-4650-b619-2738375320f0",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06324404761904762,
+          "dense_similarity": 0.6134215044896518,
+          "bm25_score": 16.91561703073171,
+          "content_preview": "线程？\n- CPU 密集如何利用多核？\n**项目结合**：模型调用是 I/O 密集，可用异步或线程；解析和计算密集任务放进进程池或 Worker。\n**易错点**\n- 说 Python 完全不能使用多\n线程？\n- CPU 密集如何利用多核？\n**项目结合**：模型调用是 I/O 密集，可用异步或线程；解析和计算密集任务"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "575f4dab-4664-4646-8331-22b53d634331",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06002846790890269,
+          "dense_similarity": 0.5702623641178214,
+          "bm25_score": 13.02153599444728,
+          "content_preview": "**常见误区**\n- 不设置超时或只依赖代理超时。\n## FAI-TK-005 重试策略\n**检索关键词**：retry, exponential backoff, jitter\n**核心结论**：只\n**常见误区**\n- 不设置超时或只依赖代理超时。\n## FAI-TK-005 重试策略\n**检索关键词**：retr"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "3f3d9af9-10c1-4424-bfdd-e8182073f0c0",
+          "document_id": "25743569-aec0-4650-b619-2738375320f0",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.05926251097453907,
+          "dense_similarity": 0.5731058545975257,
+          "bm25_score": 10.70830659850197,
+          "content_preview": "时执行 Python 字节码，因此纯 Python CPU 密集任务通常不能靠多线程线性利用多核；但线程在 I/O 等待或扩展模块释放 GIL 时仍有价值。\n**常见追问**\n- I/O 密集为什么能用线程？\n- CPU 密集如何利用多核？\n**项目结合**：模型调用是 I/O 密集，可用异步或线程；解析和计算密集任务"
+        }
+      ]
+    },
+    {
+      "id": "py-04",
+      "query": "后端可观测性应该记录哪些日志、指标和链路追踪字段？",
+      "rewritten_queries": [
+        "后端可观测性应该记录哪些日志、指标和链路追踪字段？",
+        "后端 可 观测 性 应该 记录 哪些 日志 指标 和 链路 追踪 字 段"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "ndcg@5": 0.5,
+      "expected_chunk_ids": [
+        "f99f08f0-e581-4a7a-9e19-9c37afeafd07"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "ae63a6d4-6c69-4783-aeed-b7f904766d78",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7911267156080448,
+          "bm25_score": 28.070935549461506,
+          "content_preview": "logging, metrics, tracing, trace_id, observability\n**核心结论**：日志解释单次事件，指标展示整体趋势，链路追踪还原请求路径，三者共同组成可观测性。\n**关键知识**\n- 结构化日志建议记录事件名、trace_id、user_id、耗时、状态和错误类型。\n- 关键指标"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "eb1013b9-05db-4a9e-9de2-8e95c7e7c3dc",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06350806451612903,
+          "dense_similarity": 0.5898783802986145,
+          "bm25_score": 24.952515121390398,
+          "content_preview": "*：定义 `RetrievalTimeout`、`ModelRateLimited`、`KnowledgeBaseNotReady` 等异常，并统一输出 `code/message/trace_id`\n*：定义 `RetrievalTimeout`、`ModelRateLimited`、`KnowledgeBaseNo"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "f99f08f0-e581-4a7a-9e19-9c37afeafd07",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06183652948358831,
+          "dense_similarity": 0.5535348323860875,
+          "bm25_score": 20.529617938809537,
+          "content_preview": "**关键知识**\n- 结构化日志建议记录事件名、trace_id、user_id、耗时、状态和错误类型。\n- 关键指标包括吞吐、P95/P99 延迟、错误率、超时率、Token 消耗和缓存命中率。\n-\n**关键知识**\n- 结构化日志建议记录事件名、trace_id、user_id、耗时、状态和错误类型。\n- 关键指标"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "a6cd7532-fcfe-4e0d-9b10-ef8754d737ae",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.061469151936171675,
+          "dense_similarity": 0.6965320472083085,
+          "bm25_score": 10.882472835032418,
+          "content_preview": "应用关键字段。\n- 不要记录完整密钥、隐私和未经授权的文档正文。\n- 流式请求在开始、结束和取消时分别记录事件。\n**项目落地**：trace 中包含 retrieve_ms、rerank_ms、ttft_ms、generation_ms、input_tokens 和 output_tokens。\n**面试表达**：可"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "de81bc9a-16ae-4285-806c-35c2f761215b",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.0601803993108341,
+          "dense_similarity": 0.5451840433368667,
+          "bm25_score": 14.820389413301514,
+          "content_preview": "新短事务更新结果。\n**面试表达**：事务保护数据库状态，不应覆盖长时间外部调用。\n**常见误区**\n- 事务中等待模型几十秒。\n## FAI-TK-013 Redis 在 AI 后端中的用途\n**检\n新短事务更新结果。\n**面试表达**：事务保护数据库状态，不应覆盖长时间外部调用。\n**常见误区**\n- 事务中等待模"
+        }
+      ]
+    },
+    {
+      "id": "py-05",
+      "query": "RAG 项目的单元测试、集成测试和端到端测试如何分层？",
+      "rewritten_queries": [
+        "RAG 项目的单元测试、集成测试和端到端测试如何分层？",
+        "rag 项目 的 单元 测试 单元测试 集成 测试 和 端 到 端 测试 如何 分层"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "c81fddbd-898d-4b01-a6f7-4adba8dd41e0"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "c81fddbd-898d-4b01-a6f7-4adba8dd41e0",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.772575855255127,
+          "bm25_score": 23.75922580342525,
+          "content_preview": "误区**\n- 缓存键不包含知识库版本，导致文档更新后仍返回旧答案。\n## PY-TK-012 测试分层\n**检索关键词**：pytest, unit test, integration test, e\n误区**\n- 缓存键不包含知识库版本，导致文档更新后仍返回旧答案。\n## PY-TK-012 测试分层\n**检索关键词"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "716934ae-9402-4cbd-8a37-3a11de47a581",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06256109481915934,
+          "dense_similarity": 0.6936891078948975,
+          "bm25_score": 8.509457306169091,
+          "content_preview": "编排业务，repository 封装数据访问。\n- clients 封装模型、向量库、第三方 API，core 放配置、日志和通用异常。\n- 领域规则应尽量与框架解耦。\n- 目录结构应反映业务边界，而不是机械套模板。\n**项目落地**：RAG 项目可拆为 ingestion、retrieval、generation、m"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "e8b97366-7154-47cf-b859-eb29d2480a49",
+          "document_id": "235f6f66-531d-428a-9738-9d2b454a9761",
+          "document_type": "resume",
+          "relevant": false,
+          "score": 0.05739001973630429,
+          "dense_similarity": 0.6024423119494586,
+          "bm25_score": 7.424170365499062,
+          "content_preview": "ntext Recall、Context Precision，构建\n35 条 Golden Test Set 并记录历史评测结果。\n 优化后 Ragas Average 从 0.5995 提升至 0\nntext Recall、Context Precision，构建\n35 条 Golden Test Set 并记录历"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "3fd43da1-e832-4fd7-a32c-80e1bcfffd97",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.05698364135864137,
+          "dense_similarity": 0.6548125147819519,
+          "bm25_score": 6.511273335271904,
+          "content_preview": "要遵守相同权限边界。\n**常见追问**\n- 为什么不能让模型过滤？\n- 共享与私有文档如何混合检索？\n**项目结合**：查询过滤条件包含 tenant_id 和 ACL，用户输入不能覆盖服务端权限条件。\n**易错点**\n- 先召回敏感文档，再提示模型不要输出。\n## RAG-Q-017 如何评测一个 RAG 系统？\n*"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "51e62b5a-527a-4374-a087-705bcecef06d",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.0555943872188354,
+          "dense_similarity": 0.574070394039154,
+          "bm25_score": 7.3484012802248735,
+          "content_preview": ", service, client\n**核心结论**：AI 接口应把 HTTP 协议、业务编排、检索、模型调用和数据访问分离，避免路由函数变成无法测试的大流程。\n**关键知识**\n- Router 负\n, service, client\n**核心结论**：AI 接口应把 HTTP 协议、业务编排、检索、模型调用和数据访"
+        }
+      ]
+    },
+    {
+      "id": "rag-01",
+      "query": "一个完整 RAG 在线和离线链路包含哪些阶段？",
+      "rewritten_queries": [
+        "一个完整 RAG 在线和离线链路包含哪些阶段？",
+        "一个 完整 rag 在线 和 离线 链路 包含 哪些 阶段"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "b619f627-61c3-4c37-9311-e687efb70612"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "b619f627-61c3-4c37-9311-e687efb70612",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.801231634543442,
+          "bm25_score": 22.312398769856433,
+          "content_preview": "*：RAG 不是简单的“向量搜索加大模型”，而是一条包含数据处理、索引、召回、重排、上下文构建、生成、引用和评测的完整链路。\n**关键知识**\n- 离线链路包括数据采集、解析、清洗、去重、切块、Emb\n*：RAG 不是简单的“向量搜索加大模型”，而是一条包含数据处理、索引、召回、重排、上下文构建、生成、引用和评测的完整"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "dab6a5ea-e2cd-4b6c-9565-9f14d349e72f",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06451612903225806,
+          "dense_similarity": 0.7168508172035268,
+          "bm25_score": 15.522159350476967,
+          "content_preview": "---\nid: kb-rag-stack-practice\ntitle: RAG 技术栈与项目实战\ndoc_type: technical_knowledge\ncategory: rag\nlanguage: zh-CN\naudience:\n- AI应用开发工程师\n- Python后端工程师\n- RAG工程师\n- Age"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "6bfae5dd-2328-49f0-b271-5d557faf7b1e",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06324404761904762,
+          "dense_similarity": 0.6919263968555455,
+          "bm25_score": 13.019804838137116,
+          "content_preview": "部知识并把证据放入上下文，因此更适合私有、可更新和需要引用的知识。RAG 不能自动保证正确，仍依赖解析、召回、排序和生成质量。\n**常见追问**\n- RAG 是否需要微调？\n- 哪些场景不适合 RAG\n部知识并把证据放入上下文，因此更适合私有、可更新和需要引用的知识。RAG 不能自动保证正确，仍依赖解析、召回、排序和生"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "3fd43da1-e832-4fd7-a32c-80e1bcfffd97",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06226724664224664,
+          "dense_similarity": 0.67850764521911,
+          "bm25_score": 9.993678092222435,
+          "content_preview": "要遵守相同权限边界。\n**常见追问**\n- 为什么不能让模型过滤？\n- 共享与私有文档如何混合检索？\n**项目结合**：查询过滤条件包含 tenant_id 和 ACL，用户输入不能覆盖服务端权限条件。\n**易错点**\n- 先召回敏感文档，再提示模型不要输出。\n## RAG-Q-017 如何评测一个 RAG 系统？\n*"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "5c4d91c5-677e-4560-852b-9a9045e56df9",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.057793407217959655,
+          "dense_similarity": 0.6252098902934866,
+          "bm25_score": 8.090832343138823,
+          "content_preview": "面试表达**：我会以错误分类驱动优化，而不是盲目调 top_k。\n**常见误区**\n- 评测集与知识库内容高度重复且问题过于简单。\n## RAG-TK-017 多租户权限与安全\n**检索关键词**：ACL, metadata filter, prompt injection, data leakage\n**核心结论**"
+        }
+      ]
+    },
+    {
+      "id": "rag-02",
+      "query": "选择 Embedding 模型时为什么需要考虑语言、维度和索引重建？",
+      "rewritten_queries": [
+        "选择 Embedding 模型时为什么需要考虑语言、维度和索引重建？",
+        "选择 embedding 模型 时 什么 为什么 需要 考虑 语言 维度 和 索引 重建"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.5,
+      "ndcg@5": 0.6309297535714575,
+      "expected_chunk_ids": [
+        "bfbed579-aec1-48f8-a8f9-02695a21fa57"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "5f442bae-6575-45d2-8869-cd1ae4aa4488",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7776106132501012,
+          "bm25_score": 19.94726982328024,
+          "content_preview": "选择\n**检索关键词**：embedding, vector, dimension, multilingual\n**核心结论**：Embedding 模型选择要考虑语言、领域、最大输入长度、向量维度、检索质量、吞吐、成本和部署方式。\n**关键知识**\n- 中英文混合知识库应验证跨语言和中文语义表现。\n- 查询和文档必须"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "bfbed579-aec1-48f8-a8f9-02695a21fa57",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06400409626216078,
+          "dense_similarity": 0.6508445351812532,
+          "bm25_score": 18.575687703505345,
+          "content_preview": "索质量、吞吐、成本和部署方式。\n**关键知识**\n- 中英文混合知识库应验证跨语言和中文语义表现。\n- 查询和文档必须使用兼容的向量空间。\n- 更高维度不必然带来更好效果，却会增加存储和计算成本。\n-\n索质量、吞吐、成本和部署方式。\n**关键知识**\n- 中英文混合知识库应验证跨语言和中文语义表现。\n- 查询和文档必须"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "e008eb76-8988-4357-aa7d-90bf082c447a",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06303457966764418,
+          "dense_similarity": 0.5747564010249498,
+          "bm25_score": 18.930625605207958,
+          "content_preview": "数。\n## RAG-Q-004 如何选择 Embedding 模型？\n**检索关键词**：embedding selection, multilingual, benchmark\n**标准回答**：从\n数。\n## RAG-Q-004 如何选择 Embedding 模型？\n**检索关键词**：embedding sele"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "fb6073af-4661-422a-99fe-76fb13a34898",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.0604004862565003,
+          "dense_similarity": 0.5567367937125697,
+          "bm25_score": 12.988801304826067,
+          "content_preview": "ource/title/section/page/content/acl/version`。\n**面试表达**：我会强调解析不是一次性脚本，而是可重放、可审计、可增量更新的数据管道。\n**常见误区**\nource/title/section/page/content/acl/version`。\n**面试表达**：我会强"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "4d3ccbef-62c3-4608-9601-b5fe81fee095",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.05792207792207792,
+          "dense_similarity": 0.5190819765778831,
+          "bm25_score": 12.901250359346779,
+          "content_preview": "tion, threshold\n**标准回答**：系统应识别无相关证据、证据不足或来源冲突，并明确说明无法回答或需要补充信息。可以结合检索阈值、重排分数、答案验证和无答案评测集。\n**常见追问**\n-\nion, threshold\n**标准回答**：系统应识别无相关证据、证据不足或来源冲突，并明确说明无法回答或需要补充"
+        }
+      ]
+    },
+    {
+      "id": "rag-03",
+      "query": "HNSW 和 IVF 向量索引在召回率、延迟和内存上如何取舍？",
+      "rewritten_queries": [
+        "HNSW 和 IVF 向量索引在召回率、延迟和内存上如何取舍？",
+        "hnsw 和 ivf 向量 索引 在 召回 率 延迟 和 内存 上 如何 取舍"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.5,
+      "ndcg@5": 0.6309297535714575,
+      "expected_chunk_ids": [
+        "ec3408f0-4801-458a-9b55-691e131c5c24"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "76bcdf3a-fa9f-4f91-8b7c-c13af055fccb",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7948987728477988,
+          "bm25_score": 36.70276108206591,
+          "content_preview": "\n## RAG-TK-006 向量数据库与索引选择\n**检索关键词**：vector database, HNSW, IVF, ANN\n**核心结论**：向量数据库负责存储、近似最近邻搜索、过滤和扩缩容；索引选择是在召回率、延迟、内存、构建时间和更新能力之间权衡。\n**关键知识**\n- HNSW 通常查询快、召回高，但"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "ec3408f0-4801-458a-9b55-691e131c5c24",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06451612903225806,
+          "dense_similarity": 0.737559751417653,
+          "bm25_score": 29.19260677640037,
+          "content_preview": "容；索引选择是在召回率、延迟、内存、构建时间和更新能力之间权衡。\n**关键知识**\n- HNSW 通常查询快、召回高，但内存占用较大。\n- IVF 类索引通过聚类缩小搜索范围，参数影响召回和速度。\n-\n；索引选择是在召回率、延迟、内存、构建时间和更新能力之间权衡。\n**关键知识**\n- HNSW 通常查询快、召回高，但"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "bfbed579-aec1-48f8-a8f9-02695a21fa57",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06324404761904762,
+          "dense_similarity": 0.6682501036971757,
+          "bm25_score": 14.867769640629387,
+          "content_preview": "索质量、吞吐、成本和部署方式。\n**关键知识**\n- 中英文混合知识库应验证跨语言和中文语义表现。\n- 查询和文档必须使用兼容的向量空间。\n- 更高维度不必然带来更好效果，却会增加存储和计算成本。\n-\n索质量、吞吐、成本和部署方式。\n**关键知识**\n- 中英文混合知识库应验证跨语言和中文语义表现。\n- 查询和文档必须"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "e008eb76-8988-4357-aa7d-90bf082c447a",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06226724664224664,
+          "dense_similarity": 0.6466749099895305,
+          "bm25_score": 8.873063850350178,
+          "content_preview": "数。\n## RAG-Q-004 如何选择 Embedding 模型？\n**检索关键词**：embedding selection, multilingual, benchmark\n**标准回答**：从\n数。\n## RAG-Q-004 如何选择 Embedding 模型？\n**检索关键词**：embedding sele"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "3fd43da1-e832-4fd7-a32c-80e1bcfffd97",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.059721157060547064,
+          "dense_similarity": 0.5689108541283269,
+          "bm25_score": 8.68208248112586,
+          "content_preview": "要遵守相同权限边界。\n**常见追问**\n- 为什么不能让模型过滤？\n- 共享与私有文档如何混合检索？\n**项目结合**：查询过滤条件包含 tenant_id 和 ACL，用户输入不能覆盖服务端权限条件。\n**易错点**\n- 先召回敏感文档，再提示模型不要输出。\n## RAG-Q-017 如何评测一个 RAG 系统？\n*"
+        }
+      ]
+    },
+    {
+      "id": "rag-04",
+      "query": "混合检索中的 RRF 为什么不要求不同检索器分数同尺度？",
+      "rewritten_queries": [
+        "混合检索中的 RRF 为什么不要求不同检索器分数同尺度？",
+        "混合 检索 混合检索 中 的 rrf 什么 为什么 不 要求 不同 检索 器 分数 同 尺度"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "ndcg@5": 0.5,
+      "expected_chunk_ids": [
+        "5b210827-40aa-4ad2-be89-274a797b9ed6"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "5d228ec9-4cbd-42cb-b3c2-afc5a46d831f",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7996049523353577,
+          "bm25_score": 35.97429705442467,
+          "content_preview": "义检索可以完全替代关键词检索。\n## RAG-TK-008 混合检索与 RRF\n**检索关键词**：hybrid search, RRF, rank fusion\n**核心结论**：混合检索结合稠密语义召回与稀疏关键词召回，RRF 根据各列表中的名次融合结果，不依赖不同检索器分数处于同一尺度。\n**关键知识**\n- R"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "cd1b97dd-0ee8-49a8-82f3-c963f28c1976",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06400409626216078,
+          "dense_similarity": 0.7917681584634648,
+          "bm25_score": 22.970389023389266,
+          "content_preview": "trieval\n**标准回答**：RRF 是基于排名的融合方法，它对结果在各检索列表中的名次计算倒数分数并累加。它不要求 BM25 分数与向量相似度处在同一尺度，适合融合多路召回。\n**常见追问**\n- RRF 的 k 参数有什么作用？\n- RRF 和 Rerank 有什么区别？\n**项目结合**：两路召回各取 top"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "5b210827-40aa-4ad2-be89-274a797b9ed6",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06350806451612903,
+          "dense_similarity": 0.742331862449646,
+          "bm25_score": 28.411946413470737,
+          "content_preview": "召回与稀疏关键词召回，RRF 根据各列表中的名次融合结果，不依赖不同检索器分数处于同一尺度。\n**关键知识**\n- RRF 常见形式为对每个结果累加 `1/(k+rank)`。\n- 它对单个检索器的分\n召回与稀疏关键词召回，RRF 根据各列表中的名次融合结果，不依赖不同检索器分数处于同一尺度。\n**关键知识**\n- R"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "e008eb76-8988-4357-aa7d-90bf082c447a",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06299603174603174,
+          "dense_similarity": 0.7748710744044508,
+          "bm25_score": 21.059235795071586,
+          "content_preview": "数。\n## RAG-Q-004 如何选择 Embedding 模型？\n**检索关键词**：embedding selection, multilingual, benchmark\n**标准回答**：从\n数。\n## RAG-Q-004 如何选择 Embedding 模型？\n**检索关键词**：embedding sele"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "ec3408f0-4801-458a-9b55-691e131c5c24",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06130536130536131,
+          "dense_similarity": 0.695992112159729,
+          "bm25_score": 13.620152213445397,
+          "content_preview": "容；索引选择是在召回率、延迟、内存、构建时间和更新能力之间权衡。\n**关键知识**\n- HNSW 通常查询快、召回高，但内存占用较大。\n- IVF 类索引通过聚类缩小搜索范围，参数影响召回和速度。\n-\n；索引选择是在召回率、延迟、内存、构建时间和更新能力之间权衡。\n**关键知识**\n- HNSW 通常查询快、召回高，但"
+        }
+      ]
+    },
+    {
+      "id": "rag-05",
+      "query": "Parent Child Retrieval 如何兼顾小块定位和大块上下文？",
+      "rewritten_queries": [
+        "Parent Child Retrieval 如何兼顾小块定位和大块上下文？",
+        "parent child retrieval 如何 兼顾 小 块 定位 和 大块 上下 下文 上下文"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "efff09ae-77be-44ad-8c65-ee1c61bbd288"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "efff09ae-77be-44ad-8c65-ee1c61bbd288",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7800958156585693,
+          "bm25_score": 35.079304095174805,
+          "content_preview": "val\n**检索关键词**：parent child retrieval, small chunk, large context\n**核心结论**：Parent-Child Retrieval 用小块\nval\n**检索关键词**：parent child retrieval, small chunk, large co"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "247e6045-2011-4dd9-b1d2-27d38cde5e31",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06400409626216078,
+          "dense_similarity": 0.6725501212417982,
+          "bm25_score": 24.57417966605533,
+          "content_preview": "”不够。\n**常见追问**\n- 如何检测答案没有证据？\n- 高 Faithfulness 是否代表答案正确？\n**项目结合**：答案句子绑定引用；无相关候选或重排分数过低时直接返回证据不足。\n**易错\n”不够。\n**常见追问**\n- 如何检测答案没有证据？\n- 高 Faithfulness 是否代表答案正确？\n**项目"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "e4cdcbac-741a-4a9a-8784-e52fb66e6b8f",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06350806451612903,
+          "dense_similarity": 0.6972517551629701,
+          "bm25_score": 19.52161039005921,
+          "content_preview": "文。\n**面试表达**：我会强调召回和重排承担不同目标：先找全，再排准。\n**常见误区**\n- 只增加重排模型却不检查召回是否漏文档。\n## RAG-TK-010 Parent-Child Retrieval\n**检索关键词**：parent child retrieval, small chunk, large co"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "1130904a-eabf-4e83-9e31-61c88f5b075e",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06201923076923077,
+          "dense_similarity": 0.6556681589981368,
+          "bm25_score": 14.410441396143902,
+          "content_preview": "ext Recall？\n**检索关键词**：context recall, missing evidence\n**标准回答**：先检查参考证据是否被正确解析和切块，再优化查询改写、Embedding、\next Recall？\n**检索关键词**：context recall, missing evidence\n**标准"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "7967eb73-3d7b-459c-9f78-d92ef6d706b0",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.05971479500891266,
+          "dense_similarity": 0.6251258850097656,
+          "bm25_score": 11.60336466268272,
+          "content_preview": "检索上下文。\n- 引用应指向稳定 chunk_id、文档标题和页码。\n- 回答后可检查引用是否真实支持对应句子。\n- 没有相关证据时返回“不足以回答”比低质量强答更可靠。\n**项目落地**：答案返回 `answer/citations/retrieval_trace/confidence_reason`，前端可跳转原文"
+        }
+      ]
+    },
+    {
+      "id": "rag-06",
+      "query": "查询改写时为什么原始 Query 也必须参与召回？",
+      "rewritten_queries": [
+        "查询改写时为什么原始 Query 也必须参与召回？",
+        "查询 改写 时 什么 为什么 原始 query 也 必须 参与 召回"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "4d66e17b-e0cb-4316-abbb-7ce686a133cc"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "4d66e17b-e0cb-4316-abbb-7ce686a133cc",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06505334374186834,
+          "dense_similarity": 0.7104011428834383,
+          "bm25_score": 27.093171876220683,
+          "content_preview": "问题分别检索，再聚合证据。\n- 原始 Query 应保留并参与召回，防止改写错误。\n**项目落地**：先用规则和会话状态消解指代，再让模型生成最多 2 个补充查询，与原查询共同检索。\n**面试表达**：我会说明改写提升 Recall 的同时也可能引入语义漂移。\n**常见误区**\n- 只使用改写后的 Query，丢弃原问"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "efff09ae-77be-44ad-8c65-ee1c61bbd288",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06350806451612903,
+          "dense_similarity": 0.6997922867474644,
+          "bm25_score": 23.220901511396164,
+          "content_preview": "val\n**检索关键词**：parent child retrieval, small chunk, large context\n**核心结论**：Parent-Child Retrieval 用小块\nval\n**检索关键词**：parent child retrieval, small chunk, large co"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "1130904a-eabf-4e83-9e31-61c88f5b075e",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06185279439973711,
+          "dense_similarity": 0.7226770354912898,
+          "bm25_score": 10.040699442510206,
+          "content_preview": "ext Recall？\n**检索关键词**：context recall, missing evidence\n**标准回答**：先检查参考证据是否被正确解析和切块，再优化查询改写、Embedding、\next Recall？\n**检索关键词**：context recall, missing evidence\n**标准"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "86ec5d93-27cf-4c90-9c53-f26e63387ca0",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06109390345244391,
+          "dense_similarity": 0.7729984291494392,
+          "bm25_score": 9.168470368025119,
+          "content_preview": "\n**项目结合**：召回阶段较大，重排后较小；对多跳问题可适当增加候选，对简单事实问题减少。\n**易错点**\n- 通过无限增大 top_k 解决漏召回。\n## RAG-Q-009 如何提高 Context Recall？\n**检索关键词**：context recall, missing evidence\n**标准回答"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "70250f8c-6a3f-4e5f-b580-04e3f6f34a9a",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06098205393980042,
+          "dense_similarity": 0.6362720104699147,
+          "bm25_score": 13.195468645698707,
+          "content_preview": "我会说明改写提升 Recall 的同时也可能引入语义漂移。\n**常见误区**\n- 只使用改写后的 Query，丢弃原问题。\n## RAG-TK-012 上下文构建与压缩\n**检索关键词**：conte\n我会说明改写提升 Recall 的同时也可能引入语义漂移。\n**常见误区**\n- 只使用改写后的 Query，丢弃原问"
+        }
+      ]
+    },
+    {
+      "id": "rag-07",
+      "query": "Ragas 的 Context Recall 和 Context Precision 分别衡量什么？",
+      "rewritten_queries": [
+        "Ragas 的 Context Recall 和 Context Precision 分别衡量什么？",
+        "rag as 的 context recall 和 context precision 分别 衡量 什么"
+      ],
+      "retried": false,
+      "recall@5": 0.5,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 0.6131471927654584,
+      "expected_chunk_ids": [
+        "0246587c-eedb-45d9-b7f7-3da07271644c",
+        "7cd6c138-5a1f-445a-8b20-f62d286d780b"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "7cd6c138-5a1f-445a-8b20-f62d286d780b",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.8628322563867431,
+          "bm25_score": 24.7627045429254,
+          "content_preview": " precision\n**核心结论**：Ragas 常用指标分别观察回答是否忠于上下文、回答是否贴合问题、相关证据是否被召回、召回上下文是否足够精确；必须结合人工分析理解指标变化。\n**关键知识**\n- Faithfulness 高说明回答中的事实较能被上下文支持。\n- Answer Relevancy 关注回答是否回"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "1130904a-eabf-4e83-9e31-61c88f5b075e",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06256109481915934,
+          "dense_similarity": 0.740922159635022,
+          "bm25_score": 15.033985228220157,
+          "content_preview": "ext Recall？\n**检索关键词**：context recall, missing evidence\n**标准回答**：先检查参考证据是否被正确解析和切块，再优化查询改写、Embedding、\next Recall？\n**检索关键词**：context recall, missing evidence\n**标准"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "0134fbb0-1e0c-48fa-815f-c12c3f43889b",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06201923076923077,
+          "dense_similarity": 0.6694044273736743,
+          "bm25_score": 16.126104447757633,
+          "content_preview": "answer/citations/retrieval_trace/confidence_reason`，前端可跳转原文。\n**面试表达**：我会把降低幻觉拆成检索质量、上下文质量、生成约束和答案校验四\nanswer/citations/retrieval_trace/confidence_reason`，前端可跳转原文"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "0aad4136-182a-49a0-a029-ac7470a9503d",
+          "document_id": "235f6f66-531d-428a-9738-9d2b454a9761",
+          "document_type": "resume",
+          "relevant": false,
+          "score": 0.061396578029642546,
+          "dense_similarity": 0.6808207035064697,
+          "bm25_score": 19.618804505961393,
+          "content_preview": "oder Rerank 对候选 chunk 进行精排，降低无关上下文\n对回答生成的干扰。\n 基于 Ragas 建立四维度评测机制，覆盖 Faithfulness、Answer Relevancy、Context Recall、Context Precision，构建\n35 条 Golden Test Set 并记录历"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "86ec5d93-27cf-4c90-9c53-f26e63387ca0",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.061157796451914104,
+          "dense_similarity": 0.7275956869125418,
+          "bm25_score": 9.785550330643437,
+          "content_preview": "\n**项目结合**：召回阶段较大，重排后较小；对多跳问题可适当增加候选，对简单事实问题减少。\n**易错点**\n- 通过无限增大 top_k 解决漏召回。\n## RAG-Q-009 如何提高 Context Recall？\n**检索关键词**：context recall, missing evidence\n**标准回答"
+        }
+      ]
+    },
+    {
+      "id": "agent-01",
+      "query": "AI Agent 的模型、工具、状态和记忆分别承担什么职责？",
+      "rewritten_queries": [
+        "AI Agent 的模型、工具、状态和记忆分别承担什么职责？",
+        "ai agent 的 模型 工具 状态 和 记忆 分别 承担 什么 职责"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "ndcg@5": 0.5,
+      "expected_chunk_ids": [
+        "4f322411-5d81-4904-b3a8-08457e48ddef"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "8b1eb340-d5aa-473a-91d4-657e024afb25",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06452452301209573,
+          "dense_similarity": 0.7735903628590626,
+          "bm25_score": 14.48729092861289,
+          "content_preview": "---\nid: kb-ai-agent-stack\ntitle: AI Agent 技术栈\ndoc_type: technical_knowledge\ncategory: ai_agent\nlanguage: zh-CN\naudience:\n- AI应用开发工程师\n- Python后端工程师\n- RAG工程师\n- Ag"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "d6ece98f-6d2b-4d43-b40c-043106f364d2",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.0635164584959667,
+          "dense_similarity": 0.7254846423286626,
+          "bm25_score": 13.673540004814454,
+          "content_preview": "xt\n**核心结论**：Working Memory 保存当前任务需要的短期状态，例如目标、步骤、工具结果和未完成事项，通常随任务结束而释放或压缩。\n**关键知识**\n- 不应把全部历史消息原样带入每\nxt\n**核心结论**：Working Memory 保存当前任务需要的短期状态，例如目标、步骤、工具结果和未完成事项"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "4f322411-5d81-4904-b3a8-08457e48ddef",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06252326302729529,
+          "dense_similarity": 0.7614461325737173,
+          "bm25_score": 12.850912775284275,
+          "content_preview": "emory, state\n**核心结论**：Agent 是以模型为决策核心，结合工具、状态、记忆、控制循环和安全策略完成多步任务的应用系统。\n**关键知识**\n- 模型负责理解和决策，但不应直接拥有无\nemory, state\n**核心结论**：Agent 是以模型为决策核心，结合工具、状态、记忆、控制循环和安全策略完"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "b3eb9fa2-6dd4-4f33-9ef1-efb009a23dce",
+          "document_id": "12d66de9-d265-4ead-ba42-c9ea3134c5a3",
+          "document_type": "job",
+          "relevant": false,
+          "score": 0.058897013217321416,
+          "dense_similarity": 0.6569754890232695,
+          "bm25_score": 13.813431009948888,
+          "content_preview": "公司：马飞飞\n职位：agent研发专家\n城市：深圳\n任职要求：Go、Python、LangChain、LangGraph、Coze、Dify、LLM、RAG、MCP、Prompt Engineering、Vector Database、Multi-Agent Collaboration、Intent Recogniti"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "0a92767e-94c2-40c4-8e93-8eccecfbe874",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.05777006454755815,
+          "dense_similarity": 0.6594540083733804,
+          "bm25_score": 10.235063301663248,
+          "content_preview": "果可能要求重规划。\n- 计划本身不可信，需要应用检查可执行性和权限。\n**项目落地**：复杂研究任务先生成结构化步骤，普通知识问答直接走 RAG，不进入多步 Agent。\n**面试表达**：我会根据任\n果可能要求重规划。\n- 计划本身不可信，需要应用检查可执行性和权限。\n**项目落地**：复杂研究任务先生成结构化步骤，"
+        }
+      ]
+    },
+    {
+      "id": "agent-02",
+      "query": "为什么不能直接执行模型生成的 SQL、Shell 或 URL？",
+      "rewritten_queries": [
+        "为什么不能直接执行模型生成的 SQL、Shell 或 URL？",
+        "什么 为什么 不能 直接 执行 模型 生成 的 sql shell 或 url"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "ba577a64-c0e0-4d11-a559-97490a39d47c"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "ba577a64-c0e0-4d11-a559-97490a39d47c",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7363175468066279,
+          "bm25_score": 23.092817462681595,
+          "content_preview": "、重试、幂等和审计。\n- 工具结果应结构化且控制长度，避免把大量噪声重新塞入上下文。\n**项目落地**：每个工具定义 name、description、input_schema、timeout、risk_level 和 required_permissions。\n**面试表达**：模型只提出调用意图，真正的执行权在服务"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "93daa998-bf57-404d-911f-658d895a1c03",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06400409626216078,
+          "dense_similarity": 0.6068970795335137,
+          "bm25_score": 21.75859722464876,
+          "content_preview": "k_level 和 required_permissions。\n**面试表达**：模型只提出调用意图，真正的执行权在服务端。\n**常见误区**\n- 直接执行模型生成的 SQL、Shell 或 URL。\n_level 和 required_permissions。\n**面试表达**：模型只提出调用意图，真正的执行权在服务"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "c3b572bb-eafd-4d21-84c7-f330c4114df5",
+          "document_id": "dc204b71-b995-4c27-b762-d8d89b352d1d",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.047371031746031744,
+          "dense_similarity": 0.6003819346200278,
+          "bm25_score": 12.296876503244778,
+          "content_preview": "ed action\n**标准回答**：设置最大步数、总超时、重复调用检测、任务进度检查和明确停止条件；连续相同错误应切换策略或停止，而不是继续让模型尝试。\n**常见追问**\n- 如何识别重复调用？\n-\ned action\n**标准回答**：设置最大步数、总超时、重复调用检测、任务进度检查和明确停止条件；连续相同错误应切"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "bdd8d5fc-631a-45b2-8d67-2d244bc7f6eb",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.04346092503987241,
+          "dense_similarity": 0.5044619435713359,
+          "bm25_score": 10.124655158148798,
+          "content_preview": "- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n**易错点**\n- 只在测试库用少量数据验证。\n- 一上来就增加机器配置。\n## M\n- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n**易"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "c4d0f52a-ef28-4261-89cc-f9017602a8da",
+          "document_id": "4bc0f68b-4107-4215-b392-fbddd9d61981",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.043427458617332035,
+          "dense_similarity": 0.5025980765942207,
+          "bm25_score": 10.506695295416936,
+          "content_preview": "不同就认为无法测试。\n## LLM-Q-017 微调与 RAG 如何选择？\n**检索关键词**：fine-tuning, RAG, behavior vs knowledge\n**标准回答**：RAG 更适合注入可更新知识和引用来源；微调更适合调整风格、格式、领域表达或稳定行为。两者可以组合，但不应通过微调记忆频繁变化"
+        }
+      ]
+    },
+    {
+      "id": "agent-03",
+      "query": "Agent 的 Working Memory 为什么不能把完整历史消息每步都带入？",
+      "rewritten_queries": [
+        "Agent 的 Working Memory 为什么不能把完整历史消息每步都带入？",
+        "agent 的 working memory 什么 为什么 不能 把 完整 历史 消息 每步 都 带入"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.5,
+      "ndcg@5": 0.6309297535714575,
+      "expected_chunk_ids": [
+        "d6ece98f-6d2b-4d43-b40c-043106f364d2"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "9b8309d7-1501-4d03-90fc-fb7fd70dcec6",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06530936012691699,
+          "dense_similarity": 0.7697853398834903,
+          "bm25_score": 28.49163896610378,
+          "content_preview": "所有判断都交给模型自由文本完成。\n## AGENT-TK-006 Working Memory 与上下文状态\n**检索关键词**：working memory, scratch state, context\n**核心结论**：Working Memory 保存当前任务需要的短期状态，例如目标、步骤、工具结果和未完成事项"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "d6ece98f-6d2b-4d43-b40c-043106f364d2",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06478053939714437,
+          "dense_similarity": 0.7940858847992558,
+          "bm25_score": 24.497566845268267,
+          "content_preview": "xt\n**核心结论**：Working Memory 保存当前任务需要的短期状态，例如目标、步骤、工具结果和未完成事项，通常随任务结束而释放或压缩。\n**关键知识**\n- 不应把全部历史消息原样带入每\nxt\n**核心结论**：Working Memory 保存当前任务需要的短期状态，例如目标、步骤、工具结果和未完成事项"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "8e492037-68a3-4732-9314-887b99ed3cb7",
+          "document_id": "dc204b71-b995-4c27-b762-d8d89b352d1d",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.061567619776575,
+          "dense_similarity": 0.7416044031617415,
+          "bm25_score": 15.828384649886537,
+          "content_preview": "mory\n**标准回答**：Working Memory 服务当前任务，保存临时步骤和事实；Long-term Memory 跨任务复用稳定偏好、历史事件或经验。前者关注当前上下文预算，后者关注写入价\nmory\n**标准回答**：Working Memory 服务当前任务，保存临时步骤和事实；Long-term Mem"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "25738871-3af1-4409-a00e-c8a559d1b6a8",
+          "document_id": "dc204b71-b995-4c27-b762-d8d89b352d1d",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06073762838468721,
+          "dense_similarity": 0.7044696387964715,
+          "bm25_score": 18.10227356364438,
+          "content_preview": "段自然语言。\n## AGENT-Q-006 Working Memory 和 Long-term Memory 有什么区别？\n**检索关键词**：working memory, long-term memory\n**标准回答**：Working Memory 服务当前任务，保存临时步骤和事实；Long-term Mem"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "51be8ece-dd7c-4276-aa6c-8a1f7fbf7553",
+          "document_id": "dc204b71-b995-4c27-b762-d8d89b352d1d",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06066812675751676,
+          "dense_similarity": 0.7056937007399319,
+          "bm25_score": 15.878423128420705,
+          "content_preview": "防止循环？\n**项目结合**：对重复 action 做哈希检测，超过最大步数后转为总结或人工处理。\n**易错点**\n- 让模型无限运行直到自己认为完成。\n## AGENT-Q-004 Planning\n防止循环？\n**项目结合**：对重复 action 做哈希检测，超过最大步数后转为总结或人工处理。\n**易错点**\n-"
+        }
+      ]
+    },
+    {
+      "id": "agent-04",
+      "query": "为什么工具返回 HTTP 200 后仍要验证业务结果？",
+      "rewritten_queries": [
+        "为什么工具返回 HTTP 200 后仍要验证业务结果？",
+        "什么 为什么 工具 返回 http 200 后 仍 要 验证 业务 结果"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.5,
+      "ndcg@5": 0.6309297535714575,
+      "expected_chunk_ids": [
+        "6e098c75-fc32-44ac-a680-3ce6bc836389"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "376c8358-164d-4d8a-bf5e-8a90c59197e1",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7703705107724058,
+          "bm25_score": 23.21439674480144,
+          "content_preview": "具结果验证\n**检索关键词**：tool result validation, verifier, grounding\n**核心结论**：工具成功返回不代表任务成功，Agent 需要验证结果格式、业务条件、来源和是否满足目标，再决定继续或停止。\n**关键知识**\n- HTTP 200 可能包含业务失败。\n- 写操作后可"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "6e098c75-fc32-44ac-a680-3ce6bc836389",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06237581813931744,
+          "dense_similarity": 0.5944530013529669,
+          "bm25_score": 19.044446873720183,
+          "content_preview": "件、来源和是否满足目标，再决定继续或停止。\n**关键知识**\n- HTTP 200 可能包含业务失败。\n- 写操作后可读取确认，但要控制副作用和成本。\n- 关键事实可通过多个独立来源交叉验证。\n- 验\n件、来源和是否满足目标，再决定继续或停止。\n**关键知识**\n- HTTP 200 可能包含业务失败。\n- 写操作后可"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "9a8844c6-4f75-4c76-9ed0-23293c794450",
+          "document_id": "25743569-aec0-4650-b619-2738375320f0",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.061079219288174516,
+          "dense_similarity": 0.5715175526429691,
+          "bm25_score": 11.516849576132834,
+          "content_preview": "依赖注入？\n**检索关键词**：dependency injection, Depends\n**标准回答**：依赖注入让业务函数只声明所需对象，由外部框架负责创建和传入。它降低耦合，便于生命周期管理、\n依赖注入？\n**检索关键词**：dependency injection, Depends\n**标准回答**：依赖注入"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "5321596c-8011-4232-88e8-14fec5d6fac1",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.04423701298701299,
+          "dense_similarity": 0.5278434438798768,
+          "bm25_score": 11.713619199609688,
+          "content_preview": "模型推测。\n- 记忆与当前输入冲突时应以当前明确输入为准。\n- 注入内容应标记为用户记忆而不是系统规则。\n**项目落地**：使用加权评分筛选 top_n 记忆，并设置最大 Token 预算。\n**面试\n模型推测。\n- 记忆与当前输入冲突时应以当前明确输入为准。\n- 注入内容应标记为用户记忆而不是系统规则。\n**项目落地"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "1c049c57-d603-4962-9ce2-0a74f567b753",
+          "document_id": "dc204b71-b995-4c27-b762-d8d89b352d1d",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.04354937640564302,
+          "dense_similarity": 0.5383100739163038,
+          "bm25_score": 10.749630696223011,
+          "content_preview": "application, autonomous loop\n**标准回答**：普通 LLM 应用通常一次输入一次输出；Agent 会维护状态，选择工具并根据结果进行多步执行。Agent 增加了完成复杂任\napplication, autonomous loop\n**标准回答**：普通 LLM 应用通常一次输入一次输出；A"
+        }
+      ]
+    },
+    {
+      "id": "agent-05",
+      "query": "Agent 在哪些场景需要 Human-in-the-Loop 人工确认？",
+      "rewritten_queries": [
+        "Agent 在哪些场景需要 Human-in-the-Loop 人工确认？",
+        "agent 在 哪些 场景 需要 human in the loop 人工 确认"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.5,
+      "ndcg@5": 0.6309297535714575,
+      "expected_chunk_ids": [
+        "a3bded18-7519-41fe-b681-88d8fa7f182e"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "c36a03e0-3900-4c4a-b79c-15fbe2b91db3",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.8636982440948486,
+          "bm25_score": 34.49586472225157,
+          "content_preview": "题，不能只靠另一个 Prompt 过滤。\n**常见误区**\n- 让模型自行判断自己是否被注入。\n## AGENT-TK-015 Human-in-the-Loop\n**检索关键词**：human approval, review, escalation\n**核心结论**：Human-in-the-Loop 在高风险、低"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a3bded18-7519-41fe-b681-88d8fa7f182e",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06400409626216078,
+          "dense_similarity": 0.8262012108444461,
+          "bm25_score": 28.294238019510164,
+          "content_preview": "proval, review, escalation\n**核心结论**：Human-in-the-Loop 在高风险、低置信度、冲突或不可逆操作前引入人工确认，让 Agent 保持自动化同时限制损失。\nroval, review, escalation\n**核心结论**：Human-in-the-Loop 在高风险、低"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "4fc2d06e-f45e-4a49-bd86-05600471f446",
+          "document_id": "dc204b71-b995-4c27-b762-d8d89b352d1d",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06400409626216078,
+          "dense_similarity": 0.7740705013275146,
+          "bm25_score": 28.79585059575434,
+          "content_preview": "ENT-Q-014 Prompt Injection 如何防御？\n**检索关键词**：prompt injection, untrusted content\n**标准回答**：将外部内容视为数据而非指\nENT-Q-014 Prompt Injection 如何防御？\n**检索关键词**：prompt injection"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "9b86b448-1c18-443a-a97d-936af2d131b0",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.0625,
+          "dense_similarity": 0.7042616815645006,
+          "bm25_score": 19.474679078800857,
+          "content_preview": "试、改参、降级或转人工策略。\n**关键知识**\n- 重试应有次数、退避和抖动。\n- 参数校验失败可让模型修正一次。\n- 模型服务失败可切换备用模型，但要保持能力兼容。\n- 长任务应持久化 checkp\n试、改参、降级或转人工策略。\n**关键知识**\n- 重试应有次数、退避和抖动。\n- 参数校验失败可让模型修正一次。\n-"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "6e098c75-fc32-44ac-a680-3ce6bc836389",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.05951411772307295,
+          "dense_similarity": 0.6485580205917358,
+          "bm25_score": 9.263378868152554,
+          "content_preview": "件、来源和是否满足目标，再决定继续或停止。\n**关键知识**\n- HTTP 200 可能包含业务失败。\n- 写操作后可读取确认，但要控制副作用和成本。\n- 关键事实可通过多个独立来源交叉验证。\n- 验\n件、来源和是否满足目标，再决定继续或停止。\n**关键知识**\n- HTTP 200 可能包含业务失败。\n- 写操作后可"
+        }
+      ]
+    },
+    {
+      "id": "fastapi-01",
+      "query": "AI 后端为什么要把 Router、Service 和 Client 分层？",
+      "rewritten_queries": [
+        "AI 后端为什么要把 Router、Service 和 Client 分层？",
+        "ai 后 端 什么 为什么 要 把 router service 和 client 分层"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "51e62b5a-527a-4374-a087-705bcecef06d"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "51e62b5a-527a-4374-a087-705bcecef06d",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06530936012691699,
+          "dense_similarity": 0.7164178108101434,
+          "bm25_score": 21.794260201297885,
+          "content_preview": ", service, client\n**核心结论**：AI 接口应把 HTTP 协议、业务编排、检索、模型调用和数据访问分离，避免路由函数变成无法测试的大流程。\n**关键知识**\n- Router 负\n, service, client\n**核心结论**：AI 接口应把 HTTP 协议、业务编排、检索、模型调用和数据访"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a04c4da5-68d2-4d34-a27e-a61829dd1a8c",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06478053939714437,
+          "dense_similarity": 0.7125165674840385,
+          "bm25_score": 21.792225996335556,
+          "content_preview": "---\nid: kb-fastapi-ai-engineering\ntitle: FastAPI 与 AI 应用工程实践\ndoc_type: technical_knowledge\ncategory: fastapi_ai_engineering\nlanguage: zh-CN\naudience:\n- AI应用开发工程"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "c81fddbd-898d-4b01-a6f7-4adba8dd41e0",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06254442075337598,
+          "dense_similarity": 0.6298804470861095,
+          "bm25_score": 20.074761678595202,
+          "content_preview": "误区**\n- 缓存键不包含知识库版本，导致文档更新后仍返回旧答案。\n## PY-TK-012 测试分层\n**检索关键词**：pytest, unit test, integration test, e\n误区**\n- 缓存键不包含知识库版本，导致文档更新后仍返回旧答案。\n## PY-TK-012 测试分层\n**检索关键词"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "c8cb2840-922c-4612-ae95-ad789921fa17",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.05894303016164621,
+          "dense_similarity": 0.6025370955467224,
+          "bm25_score": 9.042991712703863,
+          "content_preview": "---\nid: kb-python-backend-stack\ntitle: Python 后端技术栈\ndoc_type: technical_knowledge\ncategory: python_backend\nlanguage: zh-CN\naudience:\n- AI应用开发工程师\n- Python后端工程师\n-"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "67b1d808-247d-43c6-a0c4-c9cbd6ca5c97",
+          "document_id": "25743569-aec0-4650-b619-2738375320f0",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.0521062271062271,
+          "dense_similarity": 0.5727599775278551,
+          "bm25_score": 5.624902578313719,
+          "content_preview": "async client\n**标准回答**：异步服务要避免在事件循环中执行长时间同步 I/O 或 CPU 计算。优先使用异步客户端；无法替换的短时阻塞调用可放线程池，CPU 重任务放进进程池或 Worker。\n**常见追问**\n- 如何定位事件循环阻塞？\n- 线程池是否可以无限扩大？\n**项目结合**：同步 PDF 解"
+        }
+      ]
+    },
+    {
+      "id": "fastapi-02",
+      "query": "模型调用重试为什么要使用指数退避和随机抖动？",
+      "rewritten_queries": [
+        "模型调用重试为什么要使用指数退避和随机抖动？",
+        "模型 调用 重试 什么 为什么 要 使用 指数 退避 和 随机 抖动"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "575f4dab-4664-4646-8331-22b53d634331"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "575f4dab-4664-4646-8331-22b53d634331",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06426011264720942,
+          "dense_similarity": 0.7266725301742554,
+          "bm25_score": 16.199782352532274,
+          "content_preview": "**常见误区**\n- 不设置超时或只依赖代理超时。\n## FAI-TK-005 重试策略\n**检索关键词**：retry, exponential backoff, jitter\n**核心结论**：只\n**常见误区**\n- 不设置超时或只依赖代理超时。\n## FAI-TK-005 重试策略\n**检索关键词**：retr"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "b160e68f-ad25-46b7-b47c-bcd5fc867337",
+          "document_id": "4bc0f68b-4107-4215-b392-fbddd9d61981",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06355611601513242,
+          "dense_similarity": 0.6634842953989342,
+          "bm25_score": 17.702740598103166,
+          "content_preview": "out, retry, backoff\n**标准回答**：为连接、读取和整个请求设置预算；只对临时网络错误、限流和部分服务错误做有限指数退避重试。参数错误、权限错误和多数业务错误不应重试。\n**常见追\nout, retry, backoff\n**标准回答**：为连接、读取和整个请求设置预算；只对临时网络错误、限流和部分"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "e5fdc3f1-c425-42a6-bd27-a5b8deb8e92c",
+          "document_id": "515b17e3-4c88-416f-b321-e3bf33194a9d",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06299603174603174,
+          "dense_similarity": 0.6810491275162037,
+          "bm25_score": 15.987418037650874,
+          "content_preview": "索关键词**：retry, fallback, checkpoint, recovery\n**核心结论**：Agent 错误处理要区分参数错误、临时故障、权限错误、业务冲突和不可恢复错误，并为每类定义重试、改参、降级或转人工策略。\n**关键知识**\n- 重试应有次数、退避和抖动。\n- 参数校验失败可让模型修正一次。\n-"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "72fafb97-a177-45ca-9e35-9ab01b01c00c",
+          "document_id": "4bc0f68b-4107-4215-b392-fbddd9d61981",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06277127890031116,
+          "dense_similarity": 0.6891535931321152,
+          "bm25_score": 13.154367074599755,
+          "content_preview": "？\n**项目结合**：无检索证据时不回答具体事实；答案中的关键陈述必须能映射到引用。\n**易错点**\n- 只写“不要编造”。\n## LLM-Q-009 如何设计超时与重试？\n**检索关键词**：timeout, retry, backoff\n**标准回答**：为连接、读取和整个请求设置预算；只对临时网络错误、限流和部分"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "c3b572bb-eafd-4d21-84c7-f330c4114df5",
+          "document_id": "dc204b71-b995-4c27-b762-d8d89b352d1d",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.05782414219979913,
+          "dense_similarity": 0.6113424301147461,
+          "bm25_score": 11.054397475133566,
+          "content_preview": "ed action\n**标准回答**：设置最大步数、总超时、重复调用检测、任务进度检查和明确停止条件；连续相同错误应切换策略或停止，而不是继续让模型尝试。\n**常见追问**\n- 如何识别重复调用？\n-\ned action\n**标准回答**：设置最大步数、总超时、重复调用检测、任务进度检查和明确停止条件；连续相同错误应切"
+        }
+      ]
+    },
+    {
+      "id": "fastapi-03",
+      "query": "AI 接口限流为什么要同时考虑请求数、并发数和 Token 量？",
+      "rewritten_queries": [
+        "AI 接口限流为什么要同时考虑请求数、并发数和 Token 量？",
+        "ai 接口 限流 什么 为什么 要 同时 考虑 请求 数 并发 数 和 token 量"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.5,
+      "ndcg@5": 0.6309297535714575,
+      "expected_chunk_ids": [
+        "48676b18-46d4-4452-8601-512d6ba7ddd1"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "3b6de5fe-75a2-4ef3-9690-480141ab8369",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06504494976203068,
+          "dense_similarity": 0.8136343471029804,
+          "bm25_score": 34.23939093705499,
+          "content_preview": " 20，队列满时返回 429；批量入库使用独立 Worker。\n**面试表达**：背压让系统在高负载下可预测地失败。\n**常见误区**\n- 无限创建 asyncio task。\n## FAI-TK-007 接口限流\n**检索关键词**：rate limiting, token bucket, Redis\n**核心结论*"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "48676b18-46d4-4452-8601-512d6ba7ddd1",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": true,
+          "score": 0.06504494976203068,
+          "dense_similarity": 0.7801151275634821,
+          "bm25_score": 34.328614362239776,
+          "content_preview": "7 接口限流\n**检索关键词**：rate limiting, token bucket, Redis\n**核心结论**：AI 接口限流应同时考虑请求数、并发数和 Token 量，并按用户、租户、接口\n7 接口限流\n**检索关键词**：rate limiting, token bucket, Redis\n**核心结论*"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "b160e68f-ad25-46b7-b47c-bcd5fc867337",
+          "document_id": "4bc0f68b-4107-4215-b392-fbddd9d61981",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06349206349206349,
+          "dense_similarity": 0.7283497776568201,
+          "bm25_score": 20.103117147169097,
+          "content_preview": "out, retry, backoff\n**标准回答**：为连接、读取和整个请求设置预算；只对临时网络错误、限流和部分服务错误做有限指数退避重试。参数错误、权限错误和多数业务错误不应重试。\n**常见追\nout, retry, backoff\n**标准回答**：为连接、读取和整个请求设置预算；只对临时网络错误、限流和部分"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "c7b340e0-bcb1-4e66-bdc3-1fcfab9c0c04",
+          "document_id": "ae1bac07-8c6c-437b-9f45-eed0763dfc16",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06084611905507428,
+          "dense_similarity": 0.6515291540903368,
+          "bm25_score": 11.778359586185688,
+          "content_preview": "检索关键词**：Semaphore, gather, TaskGroup, timeout, cancellation\n**核心结论**：并发必须受超时、信号量、连接池和下游配额约束，无限制并发会把压\n检索关键词**：Semaphore, gather, TaskGroup, timeout, cancellation"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "254dd68a-090a-4c0b-a83a-a66e9f82c14a",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06061997703788749,
+          "dense_similarity": 0.6850287505967182,
+          "bm25_score": 10.888571030215378,
+          "content_preview": "t_ms、generation_ms、input_tokens 和 output_tokens。\n**面试表达**：可观测性要能回答慢在哪里、贵在哪里、错在哪里。\n**常见误区**\n- 只打印用户问题\nt_ms、generation_ms、input_tokens 和 output_tokens。\n**面试表达**：可"
+        }
+      ]
+    },
+    {
+      "id": "mysql-01",
+      "query": "InnoDB 的聚簇索引和二级索引有什么区别，什么情况下会发生回表？",
+      "rewritten_queries": [
+        "InnoDB 的聚簇索引和二级索引有什么区别，什么情况下会发生回表？",
+        "innodb 的 聚簇 索引 和 二级 索引 有 什么 区别 什么 情况 下会 发生 回表"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "e1422d16-fd7a-411a-9185-00e30bbb7471"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "e1422d16-fd7a-411a-9185-00e30bbb7471",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7585344170650505,
+          "bm25_score": 27.725717888398588,
+          "content_preview": "数据；叶子节点有序并相互连接，既支持等值查询，也支持范围扫描和排序。\n**常见追问**\n- B+Tree 与 B-Tree、哈希索引的区别？\n- 为什么范围查询适合 B+Tree？\n**项目结合**：\n数据；叶子节点有序并相互连接，既支持等值查询，也支持范围扫描和排序。\n**常见追问**\n- B+Tree 与 B-Tr"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a9f9df35-433b-41bd-8035-b5b820dff180",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06326767990074442,
+          "dense_similarity": 0.6104873418807983,
+          "bm25_score": 20.09949246943854,
+          "content_preview": "标准回答**：InnoDB 主键决定聚簇索引组织方式，过长主键会放大所有二级索引；高度随机的插入还可能增加页分裂和缓存局部性问题。选择主键要考虑唯一性、写入模式和分布式需求。\n**常见追问**\n- U\n标准回答**：InnoDB 主键决定聚簇索引组织方式，过长主键会放大所有二级索引；高度随机的插入还可能增加页分裂和缓存"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "651c9cee-e51e-4a6d-a2aa-e94ee9cfbceb",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06277127890031116,
+          "dense_similarity": 0.6649828751380111,
+          "bm25_score": 12.924352149090577,
+          "content_preview": "---\nid: kb-mysql-interview\ntitle: MySQL 常考面试题\ndoc_type: interview_question\ncategory: mysql_interview\nlanguage: zh-CN\naudience:\n- AI应用开发工程师\n- Python后端工程师\n- RAG工程"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "b595de83-01d9-4c38-862b-c6a3cf832630",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.062259615384615385,
+          "dense_similarity": 0.6083446741104126,
+          "bm25_score": 13.516904856915218,
+          "content_preview": "created_at` 的查询模式设计索引顺序，而不是按字段名称排列。\n**易错点**\n- 机械背诵“范围后全部失效”，不结合执行计划。\n## MYSQL-Q-004 覆盖索引是什么？\n**检索关键\ncreated_at` 的查询模式设计索引顺序，而不是按字段名称排列。\n**易错点**\n- 机械背诵“范围后全部失效”，"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "aab336bc-3953-4c7a-b14d-b4d2d1ddd5ed",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.060944667722161325,
+          "dense_similarity": 0.562242865562439,
+          "bm25_score": 17.99503754384977,
+          "content_preview": "漏。\n**易错点**\n- 游标分页没有稳定排序键。\n## MYSQL-Q-016 为什么不建议使用过长随机主键？\n**检索关键词**：primary key, UUID, page split\n**标准回答**：InnoDB 主键决定聚簇索引组织方式，过长主键会放大所有二级索引；高度随机的插入还可能增加页分裂和缓存局部"
+        }
+      ]
+    },
+    {
+      "id": "mysql-02",
+      "query": "覆盖索引是什么？它如何减少回表和随机 I/O？",
+      "rewritten_queries": [
+        "覆盖索引是什么？它如何减少回表和随机 I/O？",
+        "覆盖 索引 是 什么 它 如何 减少 回表 和 随机 i o"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "b595de83-01d9-4c38-862b-c6a3cf832630"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "b595de83-01d9-4c38-862b-c6a3cf832630",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": true,
+          "score": 0.06504494976203068,
+          "dense_similarity": 0.700738590999759,
+          "bm25_score": 24.882603484526996,
+          "content_preview": "created_at` 的查询模式设计索引顺序，而不是按字段名称排列。\n**易错点**\n- 机械背诵“范围后全部失效”，不结合执行计划。\n## MYSQL-Q-004 覆盖索引是什么？\n**检索关键\ncreated_at` 的查询模式设计索引顺序，而不是按字段名称排列。\n**易错点**\n- 机械背诵“范围后全部失效”，"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "e1422d16-fd7a-411a-9185-00e30bbb7471",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06349206349206349,
+          "dense_similarity": 0.6863817794778084,
+          "bm25_score": 15.557477412462106,
+          "content_preview": "数据；叶子节点有序并相互连接，既支持等值查询，也支持范围扫描和排序。\n**常见追问**\n- B+Tree 与 B-Tree、哈希索引的区别？\n- 为什么范围查询适合 B+Tree？\n**项目结合**：\n数据；叶子节点有序并相互连接，既支持等值查询，也支持范围扫描和排序。\n**常见追问**\n- B+Tree 与 B-Tr"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "bdd8d5fc-631a-45b2-8d67-2d244bc7f6eb",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.0630272952853598,
+          "dense_similarity": 0.6084032292125695,
+          "bm25_score": 16.898130977099566,
+          "content_preview": "- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n**易错点**\n- 只在测试库用少量数据验证。\n- 一上来就增加机器配置。\n## M\n- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n**易"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "3845b6f3-62f3-4492-a20a-98f6a7283ede",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06056466302367942,
+          "dense_similarity": 0.7311488825767579,
+          "bm25_score": 9.110800987803891,
+          "content_preview": "或中间出现范围条件，可能限制后续列用于定位。\n**常见追问**\n- `a,b,c` 索引支持哪些条件？\n- 范围条件之后的列是否完全没用？\n**项目结合**：根据 `tenant_id, status, created_at` 的查询模式设计索引顺序，而不是按字段名称排列。\n**易错点**\n- 机械背诵“范围后全部失效"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "651c9cee-e51e-4a6d-a2aa-e94ee9cfbceb",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.05982142857142857,
+          "dense_similarity": 0.6370468329503192,
+          "bm25_score": 9.951171439507881,
+          "content_preview": "---\nid: kb-mysql-interview\ntitle: MySQL 常考面试题\ndoc_type: interview_question\ncategory: mysql_interview\nlanguage: zh-CN\naudience:\n- AI应用开发工程师\n- Python后端工程师\n- RAG工程"
+        }
+      ]
+    },
+    {
+      "id": "mysql-03",
+      "query": "MySQL 事务的 ACID 四个特性分别代表什么？",
+      "rewritten_queries": [
+        "MySQL 事务的 ACID 四个特性分别代表什么？",
+        "mysql 事务 的 acid 四个 特性 分别 代表 什么"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "ed3b361e-5b63-46ff-a243-729769a75e94"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "ed3b361e-5b63-46ff-a243-729769a75e94",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7404057096951406,
+          "bm25_score": 15.730095422457788,
+          "content_preview": "AIN、实际行数和慢查询日志判断，不凭经验直接修改 SQL。\n**易错点**\n- 把“未走索引”一律归因于索引失效。\n## MYSQL-Q-006 事务的 ACID 是什么？\n**检索关键词**：ACID, transaction\n**标准回答**：原子性表示事务要么全部成功要么全部回滚；一致性表示事务前后满足业务和数"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "9e2d2832-612b-4b3c-b574-7093c5e3f8e2",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06451612903225806,
+          "dense_similarity": 0.718829870223999,
+          "bm25_score": 14.11353106952409,
+          "content_preview": "ACID, transaction\n**标准回答**：原子性表示事务要么全部成功要么全部回滚；一致性表示事务前后满足业务和数据约束；隔离性控制并发事务相互影响；持久性表示提交后的结果能够在故障后恢复。\nCID, transaction\n**标准回答**：原子性表示事务要么全部成功要么全部回滚；一致性表示事务前后满足业务"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "b822893c-d7ef-4175-ac81-875b616f0fb6",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06274801587301587,
+          "dense_similarity": 0.5679599900269524,
+          "bm25_score": 9.69359198190357,
+          "content_preview": "事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**易错点**\n- 认为 MVCC 可以消除所有锁。\n## MYSQL-Q-009 行\n事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "b595de83-01d9-4c38-862b-c6a3cf832630",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06228216228216228,
+          "dense_similarity": 0.5384973562659419,
+          "bm25_score": 10.49297827175891,
+          "content_preview": "created_at` 的查询模式设计索引顺序，而不是按字段名称排列。\n**易错点**\n- 机械背诵“范围后全部失效”，不结合执行计划。\n## MYSQL-Q-004 覆盖索引是什么？\n**检索关键\ncreated_at` 的查询模式设计索引顺序，而不是按字段名称排列。\n**易错点**\n- 机械背诵“范围后全部失效”，"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "b0186fad-39bb-45ce-a579-840df262a4ab",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06134876214167259,
+          "dense_similarity": 0.5534808635711709,
+          "bm25_score": 7.192364159040327,
+          "content_preview": "CC 通过版本链和可见性规则，让读操作在许多情况下无需阻塞写操作。快照读根据 Read View 读取可见版本；当前读则读取最新记录并可能加锁。\n**常见追问**\n- 快照读和当前读有什么区别？\n- 长事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**"
+        }
+      ]
+    },
+    {
+      "id": "mysql-04",
+      "query": "读未提交、读已提交、可重复读和串行化的隔离级别如何取舍？",
+      "rewritten_queries": [
+        "读未提交、读已提交、可重复读和串行化的隔离级别如何取舍？",
+        "读未 提交 读 已 提交 可 重复 读 和 串行 串行化 的 隔离 级别 如何 取舍"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "9e2d2832-612b-4b3c-b574-7093c5e3f8e2"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "9e2d2832-612b-4b3c-b574-7093c5e3f8e2",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7325230836868286,
+          "bm25_score": 40.806597825763674,
+          "content_preview": "ACID, transaction\n**标准回答**：原子性表示事务要么全部成功要么全部回滚；一致性表示事务前后满足业务和数据约束；隔离性控制并发事务相互影响；持久性表示提交后的结果能够在故障后恢复。\nCID, transaction\n**标准回答**：原子性表示事务要么全部成功要么全部回滚；一致性表示事务前后满足业务"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "b822893c-d7ef-4175-ac81-875b616f0fb6",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06350806451612903,
+          "dense_similarity": 0.6054657336791923,
+          "bm25_score": 12.986121660089253,
+          "content_preview": "事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**易错点**\n- 认为 MVCC 可以消除所有锁。\n## MYSQL-Q-009 行\n事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "ed3b361e-5b63-46ff-a243-729769a75e94",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06251526251526252,
+          "dense_similarity": 0.6482005538701396,
+          "bm25_score": 8.991019473581542,
+          "content_preview": "AIN、实际行数和慢查询日志判断，不凭经验直接修改 SQL。\n**易错点**\n- 把“未走索引”一律归因于索引失效。\n## MYSQL-Q-006 事务的 ACID 是什么？\n**检索关键词**：ACID, transaction\n**标准回答**：原子性表示事务要么全部成功要么全部回滚；一致性表示事务前后满足业务和数"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "a9f9df35-433b-41bd-8035-b5b820dff180",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06251526251526252,
+          "dense_similarity": 0.6050621867179871,
+          "bm25_score": 11.755305679269433,
+          "content_preview": "标准回答**：InnoDB 主键决定聚簇索引组织方式，过长主键会放大所有二级索引；高度随机的插入还可能增加页分裂和缓存局部性问题。选择主键要考虑唯一性、写入模式和分布式需求。\n**常见追问**\n- U\n标准回答**：InnoDB 主键决定聚簇索引组织方式，过长主键会放大所有二级索引；高度随机的插入还可能增加页分裂和缓存"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "b0186fad-39bb-45ce-a579-840df262a4ab",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06210881078478575,
+          "dense_similarity": 0.6484209089530067,
+          "bm25_score": 6.8071151187716445,
+          "content_preview": "CC 通过版本链和可见性规则，让读操作在许多情况下无需阻塞写操作。快照读根据 Read View 读取可见版本；当前读则读取最新记录并可能加锁。\n**常见追问**\n- 快照读和当前读有什么区别？\n- 长事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**"
+        }
+      ]
+    },
+    {
+      "id": "mysql-05",
+      "query": "记录锁、间隙锁和临键锁分别锁定什么，如何降低锁冲突？",
+      "rewritten_queries": [
+        "记录锁、间隙锁和临键锁分别锁定什么，如何降低锁冲突？",
+        "记录 锁 间隙 锁 和 临键 锁 分别 锁定 什么 如何 降低 锁 冲突"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "b822893c-d7ef-4175-ac81-875b616f0fb6"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "b822893c-d7ef-4175-ac81-875b616f0fb6",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7188773918820995,
+          "bm25_score": 30.298072312836112,
+          "content_preview": "事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**易错点**\n- 认为 MVCC 可以消除所有锁。\n## MYSQL-Q-009 行\n事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a9f9df35-433b-41bd-8035-b5b820dff180",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.0630272952853598,
+          "dense_similarity": 0.6593002080917358,
+          "bm25_score": 7.869032431326183,
+          "content_preview": "标准回答**：InnoDB 主键决定聚簇索引组织方式，过长主键会放大所有二级索引；高度随机的插入还可能增加页分裂和缓存局部性问题。选择主键要考虑唯一性、写入模式和分布式需求。\n**常见追问**\n- U\n标准回答**：InnoDB 主键决定聚簇索引组织方式，过长主键会放大所有二级索引；高度随机的插入还可能增加页分裂和缓存"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "9e2d2832-612b-4b3c-b574-7093c5e3f8e2",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.062135433523932825,
+          "dense_similarity": 0.5994918942451477,
+          "bm25_score": 10.806628016703161,
+          "content_preview": "ACID, transaction\n**标准回答**：原子性表示事务要么全部成功要么全部回滚；一致性表示事务前后满足业务和数据约束；隔离性控制并发事务相互影响；持久性表示提交后的结果能够在故障后恢复。\nCID, transaction\n**标准回答**：原子性表示事务要么全部成功要么全部回滚；一致性表示事务前后满足业务"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "bdd8d5fc-631a-45b2-8d67-2d244bc7f6eb",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06118326118326118,
+          "dense_similarity": 0.5972712279992575,
+          "bm25_score": 8.13895724700416,
+          "content_preview": "- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n**易错点**\n- 只在测试库用少量数据验证。\n- 一上来就增加机器配置。\n## M\n- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n**易"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "6d2e6685-b0e5-45d1-a3ce-7da8dad084ca",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.05931638959931799,
+          "dense_similarity": 0.5998888492716773,
+          "bm25_score": 7.056276677952222,
+          "content_preview": "时、高频和高扫描 SQL，再查看执行计划、索引、锁等待、返回行数、数据分布和应用调用模式。优化目标是端到端成本，而不是只让 SQL 看起来更复杂。\n**常见追问**\n- 高频小查询和低频大查询哪个优先？\n- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n*"
+        }
+      ]
+    },
+    {
+      "id": "mysql-06",
+      "query": "undo log、redo log 和 binlog 的用途有什么区别？",
+      "rewritten_queries": [
+        "undo log、redo log 和 binlog 的用途有什么区别？",
+        "undo log redo log 和 binlog 的 用途 有 什么 区别"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "773f003c-57ae-4cba-a109-9924857c09b8"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "773f003c-57ae-4cba-a109-9924857c09b8",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7914888983077482,
+          "bm25_score": 32.49366432839833,
+          "content_preview": " 无限重试。\n## MYSQL-Q-011 undo log、redo log 和 binlog 的作用是什么？\n**检索关键词**：undo, redo, binlog\n**标准回答**：undo log 保存旧版本并支持回滚和 MVCC；redo log 记录 InnoDB 页修改的重做信息，帮助崩溃恢复；binl"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "69cfb084-a8bf-4541-8e01-58797c2c3090",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06400409626216078,
+          "dense_similarity": 0.6950336487581267,
+          "bm25_score": 21.097797870876015,
+          "content_preview": "og 保存旧版本并支持回滚和 MVCC；redo log 记录 InnoDB 页修改的重做信息，帮助崩溃恢复；binlog 记录逻辑变更，主要用于复制、审计和时间点恢复。\n**常见追问**\n- red\nog 保存旧版本并支持回滚和 MVCC；redo log 记录 InnoDB 页修改的重做信息，帮助崩溃恢复；binl"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "b822893c-d7ef-4175-ac81-875b616f0fb6",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06400409626216078,
+          "dense_similarity": 0.5733471425357887,
+          "bm25_score": 21.17901449415581,
+          "content_preview": "事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**易错点**\n- 认为 MVCC 可以消除所有锁。\n## MYSQL-Q-009 行\n事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "9e2d2832-612b-4b3c-b574-7093c5e3f8e2",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06112736900780379,
+          "dense_similarity": 0.5067896540886379,
+          "bm25_score": 10.92214794266095,
+          "content_preview": "ACID, transaction\n**标准回答**：原子性表示事务要么全部成功要么全部回滚；一致性表示事务前后满足业务和数据约束；隔离性控制并发事务相互影响；持久性表示提交后的结果能够在故障后恢复。\nCID, transaction\n**标准回答**：原子性表示事务要么全部成功要么全部回滚；一致性表示事务前后满足业务"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "de81bc9a-16ae-4285-806c-35c2f761215b",
+          "document_id": "41bc6d7a-5b7b-45b8-bde0-e81fd311d5d0",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.060633912655971484,
+          "dense_similarity": 0.5034376674703963,
+          "bm25_score": 7.237917591003622,
+          "content_preview": "新短事务更新结果。\n**面试表达**：事务保护数据库状态，不应覆盖长时间外部调用。\n**常见误区**\n- 事务中等待模型几十秒。\n## FAI-TK-013 Redis 在 AI 后端中的用途\n**检\n新短事务更新结果。\n**面试表达**：事务保护数据库状态，不应覆盖长时间外部调用。\n**常见误区**\n- 事务中等待模"
+        }
+      ]
+    },
+    {
+      "id": "mysql-07",
+      "query": "分析 MySQL EXPLAIN 时，应重点关注 type、key、rows 和 Extra 的哪些信息？",
+      "rewritten_queries": [
+        "分析 MySQL EXPLAIN 时，应重点关注 type、key、rows 和 Extra 的哪些信息？",
+        "分析 mysql explain 时 应 重点 关注 type key rows 和 extra 的 哪些 信息"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "69cfb084-a8bf-4541-8e01-58797c2c3090"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "69cfb084-a8bf-4541-8e01-58797c2c3090",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.6902459242720153,
+          "bm25_score": 36.43488260253371,
+          "content_preview": "og 保存旧版本并支持回滚和 MVCC；redo log 记录 InnoDB 页修改的重做信息，帮助崩溃恢复；binlog 记录逻辑变更，主要用于复制、审计和时间点恢复。\n**常见追问**\n- red\nog 保存旧版本并支持回滚和 MVCC；redo log 记录 InnoDB 页修改的重做信息，帮助崩溃恢复；binl"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "b595de83-01d9-4c38-862b-c6a3cf832630",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06350006400409626,
+          "dense_similarity": 0.6304932081111466,
+          "bm25_score": 10.64225982805999,
+          "content_preview": "created_at` 的查询模式设计索引顺序，而不是按字段名称排列。\n**易错点**\n- 机械背诵“范围后全部失效”，不结合执行计划。\n## MYSQL-Q-004 覆盖索引是什么？\n**检索关键\ncreated_at` 的查询模式设计索引顺序，而不是按字段名称排列。\n**易错点**\n- 机械背诵“范围后全部失效”，"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "e1422d16-fd7a-411a-9185-00e30bbb7471",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.061801046176046176,
+          "dense_similarity": 0.6292092800140425,
+          "bm25_score": 9.527131873715247,
+          "content_preview": "数据；叶子节点有序并相互连接，既支持等值查询，也支持范围扫描和排序。\n**常见追问**\n- B+Tree 与 B-Tree、哈希索引的区别？\n- 为什么范围查询适合 B+Tree？\n**项目结合**：\n数据；叶子节点有序并相互连接，既支持等值查询，也支持范围扫描和排序。\n**常见追问**\n- B+Tree 与 B-Tr"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "651c9cee-e51e-4a6d-a2aa-e94ee9cfbceb",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.05888141709037231,
+          "dense_similarity": 0.6177139098133496,
+          "bm25_score": 7.570142063958366,
+          "content_preview": "---\nid: kb-mysql-interview\ntitle: MySQL 常考面试题\ndoc_type: interview_question\ncategory: mysql_interview\nlanguage: zh-CN\naudience:\n- AI应用开发工程师\n- Python后端工程师\n- RAG工程"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "b822893c-d7ef-4175-ac81-875b616f0fb6",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.05874262670037318,
+          "dense_similarity": 0.5266360294873671,
+          "bm25_score": 9.655065566482081,
+          "content_preview": "事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**易错点**\n- 认为 MVCC 可以消除所有锁。\n## MYSQL-Q-009 行\n事务为什么影响历史版本清理？\n**项目结合**：普通历史消息查询使用快照读；更新任务状态时使用当前读或条件更新。\n**"
+        }
+      ]
+    },
+    {
+      "id": "mysql-08",
+      "query": "SQL 性能优化的基本步骤是什么，为什么深分页通常很慢？",
+      "rewritten_queries": [
+        "SQL 性能优化的基本步骤是什么，为什么深分页通常很慢？",
+        "sql 性能 优化 的 基本 步骤 是 什么 什么 为什么 深 分页 通常 很 慢"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "bdd8d5fc-631a-45b2-8d67-2d244bc7f6eb"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "bdd8d5fc-631a-45b2-8d67-2d244bc7f6eb",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.7883227123829469,
+          "bm25_score": 33.780862577727405,
+          "content_preview": "- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n**易错点**\n- 只在测试库用少量数据验证。\n- 一上来就增加机器配置。\n## M\n- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n**易"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "6d2e6685-b0e5-45d1-a3ce-7da8dad084ca",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06350806451612903,
+          "dense_similarity": 0.6614367971235292,
+          "bm25_score": 12.386974806562165,
+          "content_preview": "时、高频和高扫描 SQL，再查看执行计划、索引、锁等待、返回行数、数据分布和应用调用模式。优化目标是端到端成本，而不是只让 SQL 看起来更复杂。\n**常见追问**\n- 高频小查询和低频大查询哪个优先？\n- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n*"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "69cfb084-a8bf-4541-8e01-58797c2c3090",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06277056277056277,
+          "dense_similarity": 0.5767323798915057,
+          "bm25_score": 13.281154536882582,
+          "content_preview": "og 保存旧版本并支持回滚和 MVCC；redo log 记录 InnoDB 页修改的重做信息，帮助崩溃恢复；binlog 记录逻辑变更，主要用于复制、审计和时间点恢复。\n**常见追问**\n- red\nog 保存旧版本并支持回滚和 MVCC；redo log 记录 InnoDB 页修改的重做信息，帮助崩溃恢复；binl"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "ed3b361e-5b63-46ff-a243-729769a75e94",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.060860361653272105,
+          "dense_similarity": 0.5769447844723262,
+          "bm25_score": 10.22023498011137,
+          "content_preview": "AIN、实际行数和慢查询日志判断，不凭经验直接修改 SQL。\n**易错点**\n- 把“未走索引”一律归因于索引失效。\n## MYSQL-Q-006 事务的 ACID 是什么？\n**检索关键词**：ACID, transaction\n**标准回答**：原子性表示事务要么全部成功要么全部回滚；一致性表示事务前后满足业务和数"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "b595de83-01d9-4c38-862b-c6a3cf832630",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.0604004862565003,
+          "dense_similarity": 0.5579647685310393,
+          "bm25_score": 11.56342260857565,
+          "content_preview": "created_at` 的查询模式设计索引顺序，而不是按字段名称排列。\n**易错点**\n- 机械背诵“范围后全部失效”，不结合执行计划。\n## MYSQL-Q-004 覆盖索引是什么？\n**检索关键\ncreated_at` 的查询模式设计索引顺序，而不是按字段名称排列。\n**易错点**\n- 机械背诵“范围后全部失效”，"
+        }
+      ]
+    },
+    {
+      "id": "mysql-09",
+      "query": "为什么 InnoDB 不建议使用过长且高度随机的主键？",
+      "rewritten_queries": [
+        "为什么 InnoDB 不建议使用过长且高度随机的主键？",
+        "什么 为什么 innodb 不 建议 使用 过长 且 高度 随机 的 主键"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "aab336bc-3953-4c7a-b14d-b4d2d1ddd5ed"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "aab336bc-3953-4c7a-b14d-b4d2d1ddd5ed",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": true,
+          "score": 0.06557377049180328,
+          "dense_similarity": 0.8088588714599609,
+          "bm25_score": 36.458890122178914,
+          "content_preview": "漏。\n**易错点**\n- 游标分页没有稳定排序键。\n## MYSQL-Q-016 为什么不建议使用过长随机主键？\n**检索关键词**：primary key, UUID, page split\n**标准回答**：InnoDB 主键决定聚簇索引组织方式，过长主键会放大所有二级索引；高度随机的插入还可能增加页分裂和缓存局部"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a9f9df35-433b-41bd-8035-b5b820dff180",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06451612903225806,
+          "dense_similarity": 0.7550481557846069,
+          "bm25_score": 26.274503557924337,
+          "content_preview": "标准回答**：InnoDB 主键决定聚簇索引组织方式，过长主键会放大所有二级索引；高度随机的插入还可能增加页分裂和缓存局部性问题。选择主键要考虑唯一性、写入模式和分布式需求。\n**常见追问**\n- U\n标准回答**：InnoDB 主键决定聚簇索引组织方式，过长主键会放大所有二级索引；高度随机的插入还可能增加页分裂和缓存"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "bdd8d5fc-631a-45b2-8d67-2d244bc7f6eb",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06349206349206349,
+          "dense_similarity": 0.6129266850395997,
+          "bm25_score": 17.084663347898683,
+          "content_preview": "- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n**易错点**\n- 只在测试库用少量数据验证。\n- 一上来就增加机器配置。\n## M\n- 如何判断是锁等待还是执行慢？\n**项目结合**：对知识库文档列表和会话历史接口记录 SQL 耗时与扫描行数。\n**易"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "e1422d16-fd7a-411a-9185-00e30bbb7471",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06178613053613054,
+          "dense_similarity": 0.5905369872174862,
+          "bm25_score": 12.76273105883967,
+          "content_preview": "数据；叶子节点有序并相互连接，既支持等值查询，也支持范围扫描和排序。\n**常见追问**\n- B+Tree 与 B-Tree、哈希索引的区别？\n- 为什么范围查询适合 B+Tree？\n**项目结合**：\n数据；叶子节点有序并相互连接，既支持等值查询，也支持范围扫描和排序。\n**常见追问**\n- B+Tree 与 B-Tr"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "651c9cee-e51e-4a6d-a2aa-e94ee9cfbceb",
+          "document_id": "dfc03517-e98f-4359-afc9-785b814f4dff",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.06084611905507428,
+          "dense_similarity": 0.5859496768101956,
+          "bm25_score": 9.611901536047089,
+          "content_preview": "---\nid: kb-mysql-interview\ntitle: MySQL 常考面试题\ndoc_type: interview_question\ncategory: mysql_interview\nlanguage: zh-CN\naudience:\n- AI应用开发工程师\n- Python后端工程师\n- RAG工程"
+        }
+      ]
+    },
+    {
+      "id": "rag-08",
+      "query": "为什么 RAG 要先召回候选再使用 Cross-Encoder Rerank，而不是直接对全库精排？",
+      "rewritten_queries": [
+        "为什么 RAG 要先召回候选再使用 Cross-Encoder Rerank，而不是直接对全库精排？",
+        "什么 为什么 rag 要 先 召回 候选 再 使用 cross encoder rerank 而 不是 直接 对 全库 精排"
+      ],
+      "retried": false,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg@5": 1.0,
+      "expected_chunk_ids": [
+        "8d1e2061-5401-4315-9cec-40e41b002a29"
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "chunk_id": "8d1e2061-5401-4315-9cec-40e41b002a29",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": true,
+          "score": 0.06530936012691699,
+          "dense_similarity": 0.8137600643920879,
+          "bm25_score": 37.77830324167118,
+          "content_preview": "RRF 的 k 参数有什么作用？\n- RRF 和 Rerank 有什么区别？\n**项目结合**：两路召回各取 top 20，去重后用 RRF 融合，再送入 Cross-Encoder。\n**易错点*\nRRF 的 k 参数有什么作用？\n- RRF 和 Rerank 有什么区别？\n**项目结合**：两路召回各取 top 2"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5b210827-40aa-4ad2-be89-274a797b9ed6",
+          "document_id": "6fd01a11-3419-4c0b-bf61-c4f7eba8e8c9",
+          "document_type": "technical_knowledge",
+          "relevant": false,
+          "score": 0.06478053939714437,
+          "dense_similarity": 0.8162024021148682,
+          "bm25_score": 27.44463590558948,
+          "content_preview": "召回与稀疏关键词召回，RRF 根据各列表中的名次融合结果，不依赖不同检索器分数处于同一尺度。\n**关键知识**\n- RRF 常见形式为对每个结果累加 `1/(k+rank)`。\n- 它对单个检索器的分\n召回与稀疏关键词召回，RRF 根据各列表中的名次融合结果，不依赖不同检索器分数处于同一尺度。\n**关键知识**\n- R"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "1130904a-eabf-4e83-9e31-61c88f5b075e",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.061778846153846156,
+          "dense_similarity": 0.7647212971663865,
+          "bm25_score": 19.880593675433023,
+          "content_preview": "ext Recall？\n**检索关键词**：context recall, missing evidence\n**标准回答**：先检查参考证据是否被正确解析和切块，再优化查询改写、Embedding、\next Recall？\n**检索关键词**：context recall, missing evidence\n**标准"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "86ec5d93-27cf-4c90-9c53-f26e63387ca0",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.060421380090497745,
+          "dense_similarity": 0.7634345293045098,
+          "bm25_score": 14.68613539585748,
+          "content_preview": "\n**项目结合**：召回阶段较大，重排后较小；对多跳问题可适当增加候选，对简单事实问题减少。\n**易错点**\n- 通过无限增大 top_k 解决漏召回。\n## RAG-Q-009 如何提高 Context Recall？\n**检索关键词**：context recall, missing evidence\n**标准回答"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "3fd43da1-e832-4fd7-a32c-80e1bcfffd97",
+          "document_id": "bd76fe3a-299e-42a5-80b5-4f7bcb825d58",
+          "document_type": "interview_question",
+          "relevant": false,
+          "score": 0.05970149253731343,
+          "dense_similarity": 0.7283855676651001,
+          "bm25_score": 17.826870124242458,
+          "content_preview": "要遵守相同权限边界。\n**常见追问**\n- 为什么不能让模型过滤？\n- 共享与私有文档如何混合检索？\n**项目结合**：查询过滤条件包含 tenant_id 和 ACL，用户输入不能覆盖服务端权限条件。\n**易错点**\n- 先召回敏感文档，再提示模型不要输出。\n## RAG-Q-017 如何评测一个 RAG 系统？\n*"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "extends": "live_dataset_20.json",
+  "queries": [
+    {
+      "id": "mysql-01",
+      "query": "InnoDB 的聚簇索引和二级索引有什么区别，什么情况下会发生回表？",
+      "relevant_chunk_ids": ["e1422d16-fd7a-411a-9185-00e30bbb7471"]
+    },
+    {
+      "id": "mysql-02",
+      "query": "覆盖索引是什么？它如何减少回表和随机 I/O？",
+      "relevant_chunk_ids": ["b595de83-01d9-4c38-862b-c6a3cf832630"]
+    },
+    {
+      "id": "mysql-03",
+      "query": "MySQL 事务的 ACID 四个特性分别代表什么？",
+      "relevant_chunk_ids": ["ed3b361e-5b63-46ff-a243-729769a75e94"]
+    },
+    {
+      "id": "mysql-04",
+      "query": "读未提交、读已提交、可重复读和串行化的隔离级别如何取舍？",
+      "relevant_chunk_ids": ["9e2d2832-612b-4b3c-b574-7093c5e3f8e2"]
+    },
+    {
+      "id": "mysql-05",
+      "query": "记录锁、间隙锁和临键锁分别锁定什么，如何降低锁冲突？",
+      "relevant_chunk_ids": ["b822893c-d7ef-4175-ac81-875b616f0fb6"]
+    },
+    {
+      "id": "mysql-06",
+      "query": "undo log、redo log 和 binlog 的用途有什么区别？",
+      "relevant_chunk_ids": ["773f003c-57ae-4cba-a109-9924857c09b8"]
+    },
+    {
+      "id": "mysql-07",
+      "query": "分析 MySQL EXPLAIN 时，应重点关注 type、key、rows 和 Extra 的哪些信息？",
+      "relevant_chunk_ids": ["69cfb084-a8bf-4541-8e01-58797c2c3090"]
+    },
+    {
+      "id": "mysql-08",
+      "query": "SQL 性能优化的基本步骤是什么，为什么深分页通常很慢？",
+      "relevant_chunk_ids": ["bdd8d5fc-631a-45b2-8d67-2d244bc7f6eb"]
+    },
+    {
+      "id": "mysql-09",
+      "query": "为什么 InnoDB 不建议使用过长且高度随机的主键？",
+      "relevant_chunk_ids": ["aab336bc-3953-4c7a-b14d-b4d2d1ddd5ed"]
+    },
+    {
+      "id": "rag-08",
+      "query": "为什么 RAG 要先召回候选再使用 Cross-Encoder Rerank，而不是直接对全库精排？",
+      "relevant_chunk_ids": ["8d1e2061-5401-4315-9cec-40e41b002a29"]
+    }
+  ]
+}

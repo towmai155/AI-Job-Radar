@@ -1,0 +1,23 @@
+[
+  {
+    "id": "target-role",
+    "question": "我当前的目标岗位和核心技能是什么？",
+    "reference": "目标岗位是 AI application intern 和 Python backend intern，目标城市是 Shanghai 和 Hangzhou；核心技能包括 Python、FastAPI、PostgreSQL、RAG 和 Docker。",
+    "document_types": [],
+    "top_k": 8
+  },
+  {
+    "id": "job-gap",
+    "question": "目标职位最明显的技能缺口是什么？请说明依据。",
+    "reference": "候选人已覆盖职位列出的 Python、FastAPI、RAG、PostgreSQL 和 Docker，因此没有明显的已知硬技能缺口；但简历材料对自动化测试和 agent tools 的成果证据较少，应重点补强这两项。",
+    "document_types": ["job", "resume"],
+    "top_k": 8
+  },
+  {
+    "id": "interview-plan",
+    "question": "针对目标职位，我接下来应该重点练哪些面试题？",
+    "reference": "应重点练习 FastAPI 服务设计、PostgreSQL 与 pgvector、BM25 加向量召回加 RRF 的混合检索、Agent 工具设计，以及 Python 自动化测试，并能结合 AI Job Radar 项目说明取舍。",
+    "document_types": ["job", "interview_question", "interview_review"],
+    "top_k": 8
+  }
+]
