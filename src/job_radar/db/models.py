@@ -142,6 +142,50 @@ class JobRecord(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class JobCaptureRecord(Base):
+    """A browser-captured job and its explainable profile-fit snapshot."""
+
+    __tablename__ = "job_captures"
+    __table_args__ = (
+        UniqueConstraint("user_id", "job_unique_key", name="uq_job_captures_user_key"),
+        Index("ix_job_captures_user_composite", "user_id", text("composite_score DESC")),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    job_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("jobs.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    source_site: Mapped[str] = mapped_column(String(40), default="browser")
+    company: Mapped[str] = mapped_column(String(240))
+    job_title: Mapped[str] = mapped_column(String(240), index=True)
+    salary: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    location: Mapped[str | None] = mapped_column(String(120), nullable=True, index=True)
+    job_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+    captured_page_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+    job_description: Mapped[str] = mapped_column(Text)
+    raw_job_text: Mapped[str] = mapped_column(Text)
+    job_tags: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    hr_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    hr_status: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    hr_active_score: Mapped[int | None] = mapped_column(nullable=True)
+    match_score: Mapped[int] = mapped_column()
+    score_breakdown: Mapped[dict] = mapped_column(JSONB, default=dict)
+    score_level: Mapped[str] = mapped_column(String(24))
+    recommendation: Mapped[str] = mapped_column(Text)
+    composite_score: Mapped[int] = mapped_column(index=True)
+    card_index: Mapped[int | None] = mapped_column(nullable=True)
+    job_unique_key: Mapped[str] = mapped_column(String(64))
+    scan_session_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    status: Mapped[str] = mapped_column(String(24), default="captured", index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
 class ApplicationRecord(Base):
     __tablename__ = "applications"
     __table_args__ = (

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "AI Job Radar Capture",
+  "version": "0.2.5",
+  "description": "捕获当前岗位或有限扫描当前结果页，并发送到本地 AI Job Radar 进行可解释评分。",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "AI Job Radar",
+    "default_popup": "popup.html"
+  }
+}

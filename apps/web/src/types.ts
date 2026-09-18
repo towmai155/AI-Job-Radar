@@ -9,6 +9,40 @@ export type Job = {
   raw_text?: string
 }
 
+export type JobCaptureStatus = "captured" | "recommended" | "contacted" | "ignored"
+
+export type JobCapture = {
+  id: string
+  user_id: string
+  job_id: string | null
+  source_site: string
+  company: string
+  job_title: string
+  salary: string | null
+  location: string | null
+  job_url: string | null
+  captured_page_url: string | null
+  job_description: string
+  job_tags: string[]
+  hr_name: string | null
+  hr_status: string | null
+  hr_active_score: number | null
+  match_score: number
+  score_breakdown: {
+    skills?: { matched?: string[]; missing?: string[]; coverage?: number | null }
+    target_role?: { best_match?: string | null; score?: number | null }
+    experience?: { matched?: string[]; missing?: string[]; score?: number | null }
+    city?: { matched?: string[]; job_location?: string | null; score?: number | null }
+    hr_activity?: { score?: number | null; included_in_composite?: boolean }
+  }
+  score_level: "strong" | "recommended" | "possible" | "low"
+  recommendation: string
+  composite_score: number
+  status: JobCaptureStatus
+  created_at: string
+  updated_at: string
+}
+
 export type KnowledgeDocument = {
   id: string
   user_id: string

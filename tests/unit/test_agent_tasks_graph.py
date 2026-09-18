@@ -1,5 +1,6 @@
 """Bounded scenario evaluations: roles, permissions, citations, interrupts and budgets."""
 
+import asyncio
 import uuid
 
 import httpx
@@ -76,6 +77,15 @@ def test_job_analysis_commit_requires_the_resume_evidence_role_and_an_artifact()
     assert args == {"job_id": job_id, "artifact_id": artifact_id}
     with pytest.raises(ValueError):
         validate_call("interview_prep", "save_job_analysis", {"job_id": job_id, "artifact_id": artifact_id})
+
+
+@pytest.mark.parametrize("agent", ["interview_prep", "resume_evidence", "application_planner"])
+def test_job_capture_summaries_are_readable_by_every_specialist(agent):
+    spec, arguments = validate_call(agent, "list_job_captures", {"limit": 8})
+    assert spec.effect == "read"
+    assert arguments == {"limit": 8, "include_ignored": False}
+    with pytest.raises(ValueError):
+        validate_call(agent, "list_job_captures", {"limit": 21})
 
 
 def test_mock_interview_tools_are_session_scoped_and_do_not_require_confirmation():
@@ -174,6 +184,59 @@ async def test_format_repair_is_attempted_only_once():
     assert model.calls == 2
     assert result["status"] == "complete"
     assert result["issues"]
+
+
+async def test_specialist_timeout_uses_existing_radar_evidence(monkeypatch):
+    job_id = str(uuid.uuid4())
+
+    class Model:
+        async def generate_json(self, system_prompt, payload, *, budget=None):
+            if payload["operation"] == "agent_coordinate":
+                return {"agents": ["resume_evidence"]}
+            if not payload["observations"]:
+                return {
+                    "action": "call_tool",
+                    "tool": "list_job_captures",
+                    "arguments": {"limit": 3},
+                }
+            await asyncio.Event().wait()
+
+    class RadarExecutor(Executor):
+        async def read(self, user_id, agent, name, arguments, goal, *, task_id, budget):
+            self.calls.append((agent, name, arguments))
+            return {
+                "tool": "list_job_captures",
+                "data": {
+                    "captures": [
+                        {
+                            "job_id": job_id,
+                            "job_title": "AI Agent 开发实习",
+                            "company": "示例科技",
+                            "match_score": 74,
+                            "composite_score": 79,
+                            "job_tags": ["python", "langgraph"],
+                            "recommendation": "值得关注，优先准备 Agent 工具调用。",
+                        }
+                    ]
+                },
+            }
+
+    monkeypatch.setattr("job_radar.agent_tasks.graph.MODEL_CALL_TIMEOUT_SECONDS", 0.01)
+    repo, executor, saver = Repository(), RadarExecutor(), InMemorySaver()
+    graph = TaskGraph(Model(), executor, repo, saver).graph
+    config = {
+        "configurable": {"thread_id": str(uuid.uuid4()), "user_id": str(uuid.uuid4())},
+        "recursion_limit": 100,
+    }
+
+    result = await graph.ainvoke(initial_task("从岗位雷达选 3 个岗位"), config)
+
+    assert result["status"] == "complete"
+    assert any("模型响应超过" in issue for issue in result["issues"])
+    assert "示例科技 · AI Agent 开发实习" in result["summary"]
+    assert "降级摘要" in result["summary"]
+    assert result["artifacts"][0]["evidence"] == [job_id]
+    assert result["traces"][-1]["error"].startswith("模型响应超过")
 
 
 @pytest.mark.parametrize("responses,remaining,success,expected_calls", [

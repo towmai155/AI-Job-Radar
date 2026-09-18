@@ -23,6 +23,7 @@ ROLE_CALLS = 4
 MODEL_CALLS = 24
 FAILURES = 3
 ACTIVE_SECONDS = 300
+MODEL_CALL_TIMEOUT_SECONDS = 60
 CONTEXT_CHARS = 24000
 
 
@@ -121,6 +122,74 @@ def evidence_ids(value):
     return found
 
 
+def _normalized_terms(values) -> set[str]:
+    if not isinstance(values, (list, tuple)):
+        return set()
+    return {str(value).strip().casefold() for value in values if str(value).strip()}
+
+
+def fallback_decision(observations: list[dict], *, reason: str) -> dict:
+    """Build a bounded, evidence-only result when final model synthesis fails."""
+    successful = [item for item in observations if isinstance(item, dict) and not item.get("error")]
+    ids = sorted(evidence_ids(successful))[:12]
+    captures: list[dict] = []
+    profile: dict = {}
+    for item in successful:
+        data = item.get("data", {})
+        if not isinstance(data, dict):
+            continue
+        if item.get("tool") == "list_job_captures" and isinstance(data.get("captures"), list):
+            captures = [capture for capture in data["captures"] if isinstance(capture, dict)]
+        elif item.get("tool") == "get_profile" and isinstance(data.get("profile"), dict):
+            profile = data["profile"]
+
+    if captures:
+        failure_label = "超时" if "超过" in reason else "失败"
+        lines = [f"模型最终汇总{failure_label}，以下为基于已读取岗位雷达数据生成的降级摘要："]
+        gaps: list[str] = []
+        profile_skills = _normalized_terms(profile.get("skills", []))
+        for index, capture in enumerate(captures[:3], start=1):
+            title = str(capture.get("job_title") or "未命名岗位")
+            company = str(capture.get("company") or "未知公司")
+            score = capture.get("composite_score")
+            match = capture.get("match_score")
+            score_text = []
+            if isinstance(score, (int, float)):
+                score_text.append(f"综合指数 {score:g}")
+            if isinstance(match, (int, float)):
+                score_text.append(f"匹配分 {match:g}")
+            suffix = f"（{'，'.join(score_text)}）" if score_text else ""
+            lines.append(f"{index}. {company} · {title}{suffix}")
+            recommendation = str(capture.get("recommendation") or "").strip()
+            if recommendation:
+                lines.append(f"   建议：{recommendation}")
+            tags = [str(tag).strip() for tag in capture.get("job_tags", []) if str(tag).strip()]
+            missing = [tag for tag in tags if tag.casefold() not in profile_skills]
+            if profile_skills and missing:
+                gap = f"{title}：优先补充 {'、'.join(missing[:5])}"
+                lines.append(f"   能力缺口：{'、'.join(missing[:5])}")
+                gaps.append(gap)
+        lines.append("注：雷达分数只用于准备优先级排序，不代表录用概率。")
+        gaps.append(f"模型总结{failure_label}；以上内容未经过模型二次归纳，可在重试后获得完整分析。")
+        return {
+            "action": "finish",
+            "summary": "\n".join(lines)[:6000],
+            "evidence": ids,
+            "gaps": list(dict.fromkeys(gaps))[:10],
+        }
+
+    tool_names = [str(item.get("tool")) for item in successful if item.get("tool")]
+    summary = "模型未能完成最终汇总。"
+    if tool_names:
+        summary += f"已保留 {len(tool_names)} 项工具结果：{'、'.join(tool_names)}。"
+    return {
+        "action": "finish",
+        "summary": summary,
+        "evidence": ids,
+        "gaps": [reason, "请重试任务以获得完整的模型分析。"],
+    }
+
+
 class TaskGraph:
     def __init__(self, llm, executor, repository, checkpointer, memory_recall=None):
         self.llm, self.executor, self.repo = llm, executor, repository
@@ -185,7 +254,9 @@ class TaskGraph:
             )
             try:
                 remaining = ACTIVE_SECONDS - s["active_seconds"] - (time.monotonic() - started)
-                async with asyncio.timeout(max(0.001, min(60, remaining))):
+                async with asyncio.timeout(
+                    max(0.001, min(MODEL_CALL_TIMEOUT_SECONDS, remaining))
+                ):
                     raw = await self.llm.generate_json(
                         load_prompt("agent_tasks.txt"),
                         {"operation": operation, **payload, "schema": schema.model_json_schema(),
@@ -196,6 +267,8 @@ class TaskGraph:
             except ValidationError:
                 error = "模型决策格式无效"
                 format_error = True
+            except TimeoutError:
+                error = f"模型响应超过 {MODEL_CALL_TIMEOUT_SECONDS:g} 秒，当前调用已停止"
             except BudgetExhausted:
                 error = "模型预算耗尽，无法继续修复决策格式"
             except Exception:
@@ -270,8 +343,13 @@ class TaskGraph:
                        else tool_schemas(role, unbounded_only=True)
                    )}
         decision, changes = await self.model(s, Decision, "agent_specialist", payload, config)
-        return {**changes, "decision": decision.model_dump() if decision else
-                {"action": "finish", "summary": "该阶段未完成，模型未返回有效结果。"}}
+        if decision:
+            resolved = decision.model_dump()
+        else:
+            issues = changes.get("issues", s["issues"])
+            reason = issues[-1] if issues else "模型未返回有效结果"
+            resolved = fallback_decision(s["observations"], reason=reason)
+        return {**changes, "decision": resolved}
 
     @staticmethod
     def route(s):

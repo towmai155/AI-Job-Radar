@@ -16,6 +16,8 @@ from job_radar.interview_prep.graph import InterviewPrepGraph, InterviewPrepTool
 from job_radar.interview_prep.service import InterviewPrepService
 from job_radar.interviews.service import InterviewService
 from job_radar.job_analyses.service import JobAnalysisService
+from job_radar.job_captures.ocr import JobFieldOcr
+from job_radar.job_captures.service import JobCaptureService
 from job_radar.jobs.service import JobService
 from job_radar.llm.runtime import RuntimeModelGateway
 from job_radar.llm.settings import ModelSettingsStore
@@ -41,6 +43,14 @@ def get_profile_service(request: Request) -> CandidateProfileService:
 
 def get_job_service(request: Request) -> JobService:
     return JobService(_uow_factory(request), request.app.state.model_gateway)
+
+
+def get_job_capture_service(request: Request) -> JobCaptureService:
+    return JobCaptureService(_uow_factory(request))
+
+
+def get_job_field_ocr(request: Request) -> JobFieldOcr:
+    return request.app.state.job_field_ocr
 
 
 def get_application_service(request: Request) -> ApplicationService:
@@ -119,6 +129,7 @@ def get_agent_task_service(request: Request) -> AgentTaskService:
         resume_optimizations=ResumeOptimizationService(uow, request.app.state.model_gateway),
         artifacts=ProfessionalArtifactStore(uow),
         interview_service=interview_service,
+        job_captures=JobCaptureService(uow),
     )
     return AgentTaskService(
         uow,

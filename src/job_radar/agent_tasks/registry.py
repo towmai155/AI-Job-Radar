@@ -16,6 +16,7 @@ from job_radar.agent_tasks.contracts import (
     EmptyArgs,
     InterviewSessionArgs,
     JobArgs,
+    ListJobCapturesArgs,
     ResumeOptimizationArgs,
     SaveJobAnalysisArgs,
     SearchArgs,
@@ -43,6 +44,7 @@ class ToolSpec:
 ALL_ROLES = frozenset({"interview_prep", "resume_evidence", "application_planner"})
 REGISTRY = MappingProxyType({spec.name: spec for spec in (
     ToolSpec("list_jobs", EmptyArgs, ALL_ROLES),
+    ToolSpec("list_job_captures", ListJobCapturesArgs, ALL_ROLES),
     ToolSpec("get_job_detail", JobArgs, ALL_ROLES),
     ToolSpec("get_profile", EmptyArgs, ALL_ROLES),
     ToolSpec("search_knowledge", SearchArgs, frozenset({"interview_prep", "resume_evidence"})),
@@ -102,7 +104,8 @@ def tool_schemas(agent: str, *, unbounded_only: bool = False) -> dict:
 
 class ToolExecutor:
     def __init__(self, interview_tools, applications, read_tools=None, *, job_analyses=None,
-                 resume_optimizations=None, artifacts=None, interview_service=None) -> None:
+                 resume_optimizations=None, artifacts=None, interview_service=None,
+                 job_captures=None) -> None:
         self._interview = interview_tools
         self._applications = applications
         self._read_tools = read_tools
@@ -110,6 +113,7 @@ class ToolExecutor:
         self._resume_optimizations = resume_optimizations
         self._artifacts = artifacts
         self._interview_service = interview_service
+        self._job_captures = job_captures
 
     async def read(self, user_id: uuid.UUID, agent: str, name: str, arguments: dict, goal: str,
                    *, task_id: uuid.UUID | None = None, budget: TaskBudgetContext | None = None) -> dict:
@@ -120,6 +124,8 @@ class ToolExecutor:
         async with asyncio.timeout(spec.timeout_seconds):
             if name in {"list_job_analyses", "list_interview_reports", "list_memories"}:
                 data = await getattr(self._read_tools, name)(user_id)
+            elif name == "list_job_captures":
+                data = {"captures": await self._list_job_captures(user_id, clean)}
             elif name == "get_mock_interview":
                 service = self._require_interview_service()
                 session = await service.get(user_id, uuid.UUID(clean["session_id"]))
@@ -190,6 +196,38 @@ class ToolExecutor:
         if self._interview_service is None:
             raise RuntimeError("interview service is not configured")
         return self._interview_service
+
+    async def _list_job_captures(self, user_id: uuid.UUID, arguments: dict) -> list[dict]:
+        if self._job_captures is None:
+            raise RuntimeError("job capture service is not configured")
+        captures = await self._job_captures.list_captures(
+            user_id,
+            limit=arguments["limit"],
+            offset=0,
+            minimum_score=None,
+            status_filter=None,
+            query=None,
+            sort_by="composite_score",
+        )
+        if not arguments["include_ignored"]:
+            captures = [capture for capture in captures if capture.status != "ignored"]
+        return [
+            {
+                "capture_id": str(capture.id),
+                "job_id": str(capture.job_id) if capture.job_id else None,
+                "job_title": capture.job_title,
+                "company": capture.company,
+                "salary": capture.salary,
+                "location": capture.location,
+                "match_score": capture.match_score,
+                "composite_score": capture.composite_score,
+                "hr_status": capture.hr_status,
+                "status": capture.status,
+                "job_tags": list(capture.job_tags[:12]),
+                "recommendation": capture.recommendation,
+            }
+            for capture in captures
+        ]
 
 
 def _agent_request_id(task_id: uuid.UUID | None, name: str, arguments: dict) -> uuid.UUID:

@@ -3,24 +3,38 @@
 from pathlib import Path
 
 from apps.api.main import create_app
-from apps.cli.main import build_parser
 from job_radar.core.config import Settings
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_removed_browser_automation_does_not_return() -> None:
-    route_paths = {
-        path for route in create_app(Settings()).routes if (path := getattr(route, "path", None))
-    }
-    assert not any(path.startswith("/api/v1/browser") for path in route_paths)
+def test_browser_capture_stays_user_triggered_and_does_not_automate_sites() -> None:
+    route_paths = set(create_app(Settings()).openapi()["paths"])
+    extension = ROOT / "extension"
+    content_script = (extension / "content.js").read_text(encoding="utf-8")
+    scanner = (extension / "scanner.js").read_text(encoding="utf-8")
 
-    command_action = build_parser()._subparsers._group_actions[0]  # type: ignore[attr-defined]
-    assert "browser" not in command_action.choices
+    assert not any(path.startswith("/api/v1/browser") for path in route_paths)
+    assert "/api/v1/job-captures/capture" in route_paths
+    assert (extension / "manifest.json").exists()
+    assert ".click()" not in content_script
+    assert "scrollBy(" not in content_script
+    assert "MAX_SCAN_JOBS = 10" in scanner
+    assert "MAX_CONSECUTIVE_FAILURES = 3" in scanner
+    assert "communicate" not in scanner
+    background = (extension / "background.js").read_text(encoding="utf-8")
+    assert "captureVisibleTab" in background
+    assert "ocrJobField" in background
+    assert "tab.active" in background
 
     assert not (ROOT / "apps/api/routers/browser.py").exists()
     assert not (ROOT / "src/job_radar/browser/playwright.py").exists()
     assert not (ROOT / "apps/mock_boss/main.py").exists()
+
+
+def test_cli_has_been_removed_from_the_product_surface() -> None:
+    assert not (ROOT / "apps/cli/main.py").exists()
+    assert "apps.cli" not in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
 
 def test_model_settings_remain_a_protected_capability() -> None:
@@ -128,9 +142,11 @@ def test_professional_agent_generation_keeps_artifacts_budget_and_confirmed_writ
     assert "analysis_input_fingerprint" in repository
     assert "business_record_id" in artifacts
     assert "budget: TaskBudgetContext" in rag
+    assert "list_job_captures" in registry
     prompt = (ROOT / "prompts/agent_tasks.txt").read_text(encoding="utf-8")
     assert "generate_job_analysis" in prompt
     assert "save_job_analysis" in prompt
+    assert "list_job_captures" in prompt
 
 
 def test_retired_job_match_feature_does_not_return() -> None:
@@ -167,7 +183,6 @@ def test_legacy_agent_runtime_does_not_return() -> None:
     }
     assert not any(path.startswith("/api/v1/agent/tasks") for path in route_paths)
     assert not any(path.startswith("/api/v1/agent/research") for path in route_paths)
-    assert "agent-run" not in build_parser()._subparsers._group_actions[0].choices  # type: ignore[attr-defined]
     assert not (ROOT / "src/job_radar/agent/service.py").exists()
 
 

@@ -25,7 +25,7 @@ class JobImportRequest(BaseModel):
     title: str = Field(min_length=1, max_length=240)
     city: str | None = Field(default=None, max_length=120)
     source_url: str | None = Field(default=None, max_length=2048)
-    source_kind: Literal["manual", "user_import", "demo"] = "manual"
+    source_kind: Literal["manual", "user_import", "demo", "browser_extension"] = "manual"
     raw_text: str = Field(min_length=20, max_length=40_000)
     requirements: list[str] = Field(default_factory=list, max_length=100)
     responsibilities: list[str] = Field(default_factory=list, max_length=100)

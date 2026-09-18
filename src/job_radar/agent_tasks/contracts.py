@@ -37,6 +37,11 @@ class SearchArgs(Contract):
     query: str = Field(min_length=2, max_length=1000)
 
 
+class ListJobCapturesArgs(Contract):
+    limit: int = Field(default=10, ge=1, le=20)
+    include_ignored: bool = False
+
+
 class DraftArgs(JobArgs):
     content: str = Field(min_length=1, max_length=8000)
     reason: str = Field(min_length=1, max_length=600)

@@ -7,6 +7,7 @@ import {
   CircleUserRound,
   FilePenLine,
   Search,
+  ScanSearch,
   Settings,
 } from "lucide-react";
 import { cn } from "./lib/cn";
@@ -16,10 +17,12 @@ import { KnowledgePage } from "./pages/KnowledgePage";
 import { KnowledgeQaPage } from "./pages/KnowledgeQaPage";
 import { LocalJobsPage } from "./pages/LocalJobsPage";
 import { ResumeOptimizationPage } from "./pages/ResumeOptimizationPage";
+import { CapturedJobsPage } from "./pages/CapturedJobsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 
 type View =
   | "jobs"
+  | "captures"
   | "analysis"
   | "resume"
   | "settings"
@@ -31,6 +34,7 @@ const DEMO_USER_ID = "11111111-1111-4111-8111-111111111111";
 
 const navigation = [
   { id: "jobs" as const, label: "职位库", icon: Search },
+  { id: "captures" as const, label: "岗位雷达", icon: ScanSearch },
   { id: "analysis" as const, label: "岗位深度分析", icon: ChartNoAxesCombined },
   { id: "resume" as const, label: "简历优化", icon: FilePenLine },
   { id: "knowledge" as const, label: "知识库", icon: BookOpen },
@@ -40,7 +44,8 @@ const navigation = [
 ];
 
 const viewCopy: Record<View, { title: string; detail: string }> = {
-  jobs: { title: "本地职位库", detail: "手动导入真实 JD，查看职责、要求和原始职位描述。" },
+  jobs: { title: "本地职位库", detail: "查看浏览器捕获岗位的职责、要求和原始职位描述。" },
+  captures: { title: "岗位雷达", detail: "查看浏览器捕获岗位的匹配分、HR 活跃度和推荐顺序。" },
   analysis: { title: "岗位深度分析", detail: "结合 JD 与候选人资料生成求职准备方案。" },
   resume: { title: "JD 定向简历优化", detail: "基于真实简历证据生成即时改写建议，不保存新版本。" },
   knowledge: { title: "知识库", detail: "导入原始资料并管理可追溯的混合检索索引。" },
@@ -116,6 +121,7 @@ export default function App() {
         </header>
         <div className="console-surface mx-auto max-w-[110rem] p-4 md:p-6">
           {view === "jobs" && <LocalJobsPage userId={userId} />}
+          {view === "captures" && <CapturedJobsPage userId={userId} />}
           {view === "analysis" && <JobAnalysisPage userId={userId} />}
           {view === "resume" && <ResumeOptimizationPage userId={userId} />}
           {view === "settings" && (

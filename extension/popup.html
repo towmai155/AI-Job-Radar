@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Job Radar</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header class="brand">
+        <div class="mark">JR</div>
+        <div>
+          <h1>Job Radar</h1>
+          <p>VISIBLE PAGE CAPTURE</p>
+        </div>
+        <span class="local-dot" title="仅连接本地 API"></span>
+      </header>
+
+      <section class="settings" aria-labelledby="settings-title">
+        <div class="section-heading">
+          <h2 id="settings-title">本地连接</h2>
+          <button id="toggle-settings" class="quiet" type="button" aria-expanded="false">设置</button>
+        </div>
+        <div id="settings-fields" hidden>
+          <label>用户 ID<input id="user-id" autocomplete="off" spellcheck="false" /></label>
+          <label>API 地址<select id="api-base"><option>http://127.0.0.1:8000</option><option>http://localhost:8000</option></select></label>
+          <button id="save-settings" class="secondary" type="button">保存连接设置</button>
+        </div>
+      </section>
+
+      <section class="capture-card">
+        <p class="eyebrow">CURRENT JOB</p>
+        <h2>分析当前已展示岗位</h2>
+        <p class="explain">读取当前页面可见的 JD、公司、薪资和 HR 活跃标签，发送到你的本地服务。</p>
+        <button id="capture" class="primary" type="button"><span class="radar-icon"></span><span>捕获并评分</span></button>
+        <p class="safety">单次捕获不会打开其他岗位，也不会点击沟通或发送消息</p>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="scan-card" aria-labelledby="scan-title">
+        <div class="scan-heading">
+          <div>
+            <p class="eyebrow">PAGE SCAN · MAX 10</p>
+            <h2 id="scan-title">扫描当前结果页</h2>
+          </div>
+          <span id="scan-state" class="scan-state">待机</span>
+        </div>
+        <p class="explain">逐个打开岗位卡片并评分，间隔随机 1.5～3 秒。进度按当前用户和搜索页保存。</p>
+        <div class="progress-track" aria-hidden="true"><div id="scan-progress" class="progress-value"></div></div>
+        <div class="scan-meta"><span id="scan-count">0 / 10</span><span id="scan-score">尚无评分</span></div>
+        <p id="scan-message" class="scan-message" aria-live="polite">尚未开始扫描。</p>
+        <div class="scan-actions">
+          <button id="start-scan" class="primary compact" type="button">开始 / 继续</button>
+          <button id="pause-scan" class="secondary" type="button" disabled>暂停</button>
+          <button id="stop-scan" class="secondary danger" type="button" disabled>停止</button>
+          <button id="reset-scan" class="quiet reset" type="button">重置</button>
+        </div>
+        <p class="safety">出现验证码、登录失效或连续 3 次读取失败时请立即停止检查</p>
+      </section>
+
+      <section aria-labelledby="recent-title">
+        <div class="section-heading"><h2 id="recent-title">最近推荐</h2><button id="refresh" class="quiet" type="button">刷新</button></div>
+        <div id="recent" class="recent"><p class="empty">捕获岗位后会显示在这里。</p></div>
+      </section>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -2,12 +2,13 @@
 
 AI Job Radar 是一个本地运行的求职准备控制台，用于管理职位 JD、候选人资料、知识库、岗位深度分析和模拟面试。
 
-系统不控制招聘网站，不自动抓取职位，不自动投递，也不会自动发送消息。职位和知识材料均由用户确认后手动导入。
+系统提供一个由用户主动操作的浏览器插件：既可以捕获当前岗位，也可以启动当前结果页的有限扫描。扫描最多处理 10 个岗位，按 1.5～3 秒随机间隔逐个打开岗位卡片，并保存暂停/停止进度。系统不会自动登录、投递、点击沟通或发送消息。
 
 ## 核心能力
 
 - **本地职位库**：导入真实 JD，按内容哈希去重，提取岗位职责和任职要求。
-- **候选人资料**：保存目标岗位、目标城市、技能、项目关键词和可实习时间。
+- **岗位捕获与推荐**：浏览器插件支持单岗位捕获和用户启动的有限整页扫描；后端结合候选人资料计算可解释的匹配分，并在 HR 活跃标签明确可见时计算综合指数。薪资、公司名的 DOM 出现字体混淆时，仅对相应可见小区域执行本机 OCR 兜底，截图不落盘也不上传外部服务。
+- **候选人资料**：保存目标岗位、目标城市、技能、经验关键词和可实习时间。
 - **岗位深度分析**：结合 JD 与候选人资料生成优势、能力缺口、简历建议、自我介绍和面试重点，不计算匹配分。
 - **混合 RAG**：使用 jieba 分词 BM25、pgvector 向量检索和 RRF 融合召回知识片段。
 - **知识库问答**：回答技术、简历、项目和岗位问题，并返回实际引用的知识片段。
@@ -68,8 +69,8 @@ AI Job Radar 是一个本地运行的求职准备控制台，用于管理职位 
 ```text
 apps/
   api/                  FastAPI 入口、依赖组合和 HTTP Router
-  cli/                  只调用 HTTP API 的命令行客户端
   web/                  React Web 控制台
+extension/              用户主动触发的浏览器岗位捕获插件
 src/job_radar/
   applications/         本地投递草稿
   core/                 配置与日志
@@ -77,6 +78,7 @@ src/job_radar/
   interviews/           模拟面试会话、评分与报告
   interview_prep/       可暂停、恢复的面试准备 Agent
   job_analyses/         岗位深度分析
+  job_captures/         浏览器岗位规范化、评分与推荐快照
   jobs/                 JD 导入、去重与读取
   llm/                  模型端口、运行时网关和模型设置
   memory/               会话消息、长期记忆与上下文压缩
@@ -169,6 +171,16 @@ npm.cmd run dev
 - 存活检查：<http://127.0.0.1:8000/health/live>
 - 依赖检查：<http://127.0.0.1:8000/health/ready>
 
+### 5. 加载浏览器插件
+
+1. 打开 `chrome://extensions` 或 `edge://extensions`。
+2. 开启“开发者模式”，选择“加载已解压的扩展程序”。
+3. 选择项目中的 `extension/` 目录。
+4. 将 Web 设置页显示的用户 UUID 填入插件。
+5. 打开一个岗位详情页点击“捕获并评分”，或在搜索结果页点击“开始 / 继续”扫描最多 10 个岗位。
+
+插件只在用户明确启动后工作。扫描进度按用户和搜索页保存；遇到安全验证、访问限制或连续 3 次解析失败时自动暂停。详细说明见 [extension/README.md](extension/README.md)。
+
 ## 模型配置
 
 在 Web 的“设置”页面分别配置 Chat 和 Embedding Provider，保存后立即生效，不需要重启 API。
@@ -226,21 +238,6 @@ storage/knowledge_uploads/<用户 ID>/
 ```
 
 数据库保存文档元数据、知识片段、512 维向量和对应相对路径。
-
-## CLI
-
-CLI 只调用 FastAPI，不直接访问数据库：
-
-```powershell
-.\.venv\Scripts\job-radar.exe status
-.\.venv\Scripts\job-radar.exe jobs list --user-id <UUID>
-.\.venv\Scripts\job-radar.exe jobs detail <JOB_ID> --user-id <UUID>
-.\.venv\Scripts\job-radar.exe rag-search "RAG 项目" --user-id <UUID> --top-k 5
-.\.venv\Scripts\job-radar.exe interview start --user-id <UUID> --job-id <JOB_ID>
-.\.venv\Scripts\job-radar.exe interview get <SESSION_ID> --user-id <UUID>
-.\.venv\Scripts\job-radar.exe interview answer <SESSION_ID> "回答内容" --user-id <UUID>
-.\.venv\Scripts\job-radar.exe interview report <SESSION_ID> --user-id <UUID>
-```
 
 ## 演示数据
 
@@ -318,7 +315,8 @@ Answer Relevancy。`/rag/answer` 会保存对话与记忆，因此建议为评�
 - 所有职位、知识文档、对话和长期记忆按 `user_id` 隔离。
 - 用户可以删除历史对话和长期记忆。
 - 删除会话时会级联删除该会话的消息；由消息提取的长期记忆会保留，但来源消息引用会置空。
-- 系统不会登录招聘网站、绕过验证码、控制浏览器、自动投递或自动发送消息。
+- 浏览器插件不读取登录凭据、不处理或规避验证码、不调用平台私有接口；点击和滚动仅发生在用户主动启动的当前结果页有限扫描中。
+- 系统不会自动投递、点击沟通或发送消息；“已联系”仅是用户手动维护的本地状态。
 - 投递草稿的“批准”仅表示本地状态变更，不触发外部操作。
 
 ## 常用维护命令

@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BriefcaseBusiness, ClipboardPaste, LoaderCircle, Search } from "lucide-react";
+import { BriefcaseBusiness, Search } from "lucide-react";
 import { Badge, Button, EmptyState, ErrorNote, Panel } from "../components/ui";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { api } from "../lib/api";
 import type { Job } from "../types";
 
-type ImportResult = { job: Job; deduplicated: boolean };
 const fieldClass = "min-h-10 w-full rounded-md border border-[#242e47] bg-[#080b16] px-3 py-2 text-sm text-slate-100 placeholder:text-[#667087] focus:border-[#5965f3] focus:outline-none";
 
 export function LocalJobsPage({ userId }: { userId: string }) {
@@ -14,11 +13,6 @@ export function LocalJobsPage({ userId }: { userId: string }) {
   const [jobDetail, setJobDetail] = useState<Job | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [query, setQuery] = useState("");
-  const [company, setCompany] = useState("");
-  const [title, setTitle] = useState("");
-  const [city, setCity] = useState("");
-  const [sourceUrl, setSourceUrl] = useState("");
-  const [rawText, setRawText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -55,43 +49,6 @@ export function LocalJobsPage({ userId }: { userId: string }) {
     [jobs],
   );
   const selectedJob = jobs.find((job) => job.id === selectedJobId) || null;
-
-  async function importJob() {
-    if (!company.trim() || !title.trim() || rawText.trim().length < 20) {
-      setError("请填写公司、职位，并粘贴至少 20 个字的 JD。");
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const result = await api<ImportResult>("/api/v1/jobs/import", {
-        method: "POST",
-        body: JSON.stringify({
-          user_id: userId,
-          company: company.trim(),
-          title: title.trim(),
-          city: city.trim() || null,
-          source_url: sourceUrl.trim() || null,
-          source_kind: "manual",
-          raw_text: rawText.trim(),
-        }),
-      });
-      setNotice(result.deduplicated ? "该 JD 已存在，已返回原记录。" : "职位已导入本地职位库。");
-      if (!result.deduplicated) {
-        setCompany("");
-        setTitle("");
-        setCity("");
-        setSourceUrl("");
-        setRawText("");
-      }
-      await load();
-    } catch (reason) {
-      setError((reason as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function deleteJob(job: Job) {
     setBusy(true);
@@ -130,39 +87,9 @@ export function LocalJobsPage({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-        <Panel className="border-[#26304c] bg-[#0b0f1d] p-5 text-slate-100">
-          <div className="mb-5 flex items-start justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-semibold tracking-[0.18em] text-[#7a84ff]">MANUAL IMPORT</p>
-              <h2 className="mt-2 text-lg font-semibold">粘贴职位 JD</h2>
-              <p className="mt-1 text-xs leading-5 text-[#7f899f]">从任意招聘网站复制职位信息。系统在本地完成内容去重，并提取职责与技术要求。</p>
-            </div>
-            <ClipboardPaste className="size-5 text-[#7a84ff]" />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <input className={fieldClass} value={company} onChange={(e) => setCompany(e.target.value)} placeholder="公司名称 *" />
-            <input className={fieldClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="职位名称 *" />
-            <input className={fieldClass} value={city} onChange={(e) => setCity(e.target.value)} placeholder="城市" />
-            <input className={fieldClass} value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="原职位链接（可选）" />
-          </div>
-          <textarea className={`${fieldClass} mt-3 min-h-40 resize-y`} value={rawText} onChange={(e) => setRawText(e.target.value)} placeholder="粘贴完整职位描述、职责和要求……" />
-          <div className="mt-4 flex justify-end">
-            <Button onClick={importJob} disabled={busy}>
-              {busy ? <LoaderCircle className="size-4 animate-spin" /> : <ClipboardPaste className="size-4" />}
-              导入本地职位库
-            </Button>
-          </div>
-        </Panel>
-
-        <div className="grid grid-cols-2 gap-3 content-start">
-          <Metric label="本地职位" value={jobs.length} />
-          <Metric label="覆盖城市" value={cities} />
-          <div className="col-span-2 rounded-lg border border-[#26304c] bg-[#0b0f1d] p-5">
-            <p className="text-xs font-semibold text-white">当前模式</p>
-            <p className="mt-2 text-sm leading-6 text-[#8d97ad]">纯本地辅助。没有浏览器接管、自动投递或自动发送消息，最终操作由你在招聘网站手动完成。</p>
-          </div>
-        </div>
+      <div className="grid max-w-xl grid-cols-2 gap-3">
+        <Metric label="本地职位" value={jobs.length} />
+        <Metric label="覆盖城市" value={cities} />
       </div>
 
       <ErrorNote message={error} />
@@ -180,7 +107,7 @@ export function LocalJobsPage({ userId }: { userId: string }) {
           </label>
         </div>
         {!jobs.length ? (
-          <div className="mt-5"><EmptyState title="职位库还是空的" detail="复制一条真实 JD 到上方表单，即可开始去重、岗位分析与面试准备。" /></div>
+          <div className="mt-5"><EmptyState title="职位库还是空的" detail="通过浏览器插件捕获岗位后，结构化 JD 会自动出现在这里，可继续用于岗位分析与模拟面试。" /></div>
         ) : (
           <div className="mt-5 grid gap-3 xl:grid-cols-2">
             {jobs.map((job) => (

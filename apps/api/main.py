@@ -15,6 +15,7 @@ from apps.api.routers import (
     applications,
     interviews,
     job_analyses,
+    job_captures,
     jobs,
     model_settings,
     profiles,
@@ -25,6 +26,7 @@ from job_radar.core.config import Settings, get_settings
 from job_radar.core.logging import configure_logging
 from job_radar.db.health import check_dependencies
 from job_radar.db.session import create_session_factory
+from job_radar.job_captures.ocr import JobFieldOcr
 from job_radar.llm.runtime import ModelProviderError, RuntimeModelGateway
 from job_radar.llm.settings import ModelSettingsStore
 from job_radar.rag.files import KnowledgeFileStore
@@ -51,6 +53,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.document_parser = DocumentParser(
             max_pdf_pages=app_settings.knowledge_pdf_max_pages
         )
+        app.state.job_field_ocr = JobFieldOcr()
         app.state.knowledge_file_store = KnowledgeFileStore(app_settings.knowledge_upload_directory)
         app.state.interview_llm = app.state.model_gateway
         try:
@@ -96,6 +99,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(profiles.router, prefix=app_settings.api_prefix)
     app.include_router(agent_tasks.router, prefix=app_settings.api_prefix)
     app.include_router(jobs.router, prefix=app_settings.api_prefix)
+    app.include_router(job_captures.router, prefix=app_settings.api_prefix)
     app.include_router(applications.router, prefix=app_settings.api_prefix)
     app.include_router(rag.router, prefix=app_settings.api_prefix)
     app.include_router(interviews.router, prefix=app_settings.api_prefix)
