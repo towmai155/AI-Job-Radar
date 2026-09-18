@@ -7,15 +7,17 @@ import math
 import re
 from typing import Protocol
 
+from job_radar.llm.budget import TaskBudgetContext
+
 TOKEN_PATTERN = re.compile(r"[a-z0-9+#.]+|[\u4e00-\u9fff]", re.IGNORECASE)
 
 
 class EmbeddingPort(Protocol):
     dimensions: int
 
-    async def embed_documents(self, texts: list[str]) -> list[list[float]]: ...
+    async def embed_documents(self, texts: list[str], *, budget: TaskBudgetContext | None = None) -> list[list[float]]: ...
 
-    async def embed_query(self, text: str) -> list[float]: ...
+    async def embed_query(self, text: str, *, budget: TaskBudgetContext | None = None) -> list[float]: ...
 
 
 class FakeEmbedding:
@@ -30,11 +32,13 @@ class FakeEmbedding:
             raise ValueError("embedding dimensions must be at least 8")
         self.dimensions = dimensions
 
-    async def embed_documents(self, texts: list[str]) -> list[list[float]]:
+    async def embed_documents(self, texts: list[str], *, budget: TaskBudgetContext | None = None) -> list[list[float]]:
+        if budget is not None:
+            budget.reserve("embedding")
         return [self._embed(text) for text in texts]
 
-    async def embed_query(self, text: str) -> list[float]:
-        return self._embed(text)
+    async def embed_query(self, text: str, *, budget: TaskBudgetContext | None = None) -> list[float]:
+        return (await self.embed_documents([text], budget=budget))[0]
 
     def _embed(self, text: str) -> list[float]:
         tokens = TOKEN_PATTERN.findall(text.casefold())

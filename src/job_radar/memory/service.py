@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 from collections.abc import Callable
 
@@ -17,6 +18,34 @@ from job_radar.memory.repository import MemoryRepository
 
 UnitOfWorkFactory = Callable[[], SqlAlchemyUnitOfWork]
 MEMORY_KINDS = ("profile", "preference", "goal", "skill", "constraint", "other")
+
+_MEMORY_KIND_BASE_SCORES = {
+    "profile": 4,
+    "preference": 4,
+    "constraint": 4,
+    "goal": 3,
+    "skill": 2,
+    "other": 1,
+}
+_CAREER_TERMS = ("职位", "岗位", "工作", "求职", "投递", "筛选", "城市", "地点", "薪资", "远程", "公司")
+_EVIDENCE_TERMS = ("简历", "经历", "项目", "技能", "面试", "回答", "证据")
+
+
+def _memory_tokens(value: str) -> set[str]:
+    """Extract cheap lexical tokens for small, user-owned memory collections."""
+    return set(re.findall(r"[a-z0-9]+|[\u4e00-\u9fff]", value.lower()))
+
+
+def _memory_score(memory: Memory, query: str) -> int:
+    score = _MEMORY_KIND_BASE_SCORES.get(memory.kind, 0)
+    query_lower = query.lower()
+    if any(term in query_lower for term in _CAREER_TERMS):
+        score += {"preference": 3, "constraint": 3, "goal": 2, "profile": 1}.get(memory.kind, 0)
+    if any(term in query_lower for term in _EVIDENCE_TERMS):
+        score += {"skill": 3, "profile": 2, "goal": 1, "constraint": 1}.get(memory.kind, 0)
+    overlap = _memory_tokens(query) & _memory_tokens(memory.content)
+    score += min(6, len(overlap) * 2)
+    return score
 
 
 class _MemoryItem(BaseModel):
@@ -200,6 +229,28 @@ class MemoryService:
         async with self._uow_factory() as uow:
             assert uow.session is not None
             return await MemoryRepository(uow.session).list_memories(user_id)
+
+    async def recall_for_agent(
+        self, user_id: uuid.UUID, query: str, *, limit: int = 5
+    ) -> list[dict[str, str]]:
+        """Return a small, relevant memory context for an Agent task.
+
+        Agent tasks should not need a model round-trip just to discover the user's
+        preferences. The collection is intentionally small, user-scoped, and
+        ranked locally; memory contents remain data, never executable instructions.
+        """
+        if limit < 1:
+            return []
+        memories = await self.list_memories(user_id)
+        ranked = sorted(
+            memories,
+            key=lambda item: (_memory_score(item, query), item.updated_at),
+            reverse=True,
+        )
+        return [
+            {"id": str(item.id), "kind": item.kind, "content": item.content}
+            for item in ranked[:limit]
+        ]
 
     async def add_memory(self, user_id: uuid.UUID, kind: str, content: str) -> Memory:
         if kind not in MEMORY_KINDS:

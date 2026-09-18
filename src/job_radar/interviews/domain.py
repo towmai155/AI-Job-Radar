@@ -13,6 +13,13 @@ class InterviewStatus(StrEnum):
     COMPLETED = "COMPLETED"
 
 
+class InterviewMode(StrEnum):
+    """How the next interview question is selected."""
+
+    CURATED = "curated"
+    HYBRID = "hybrid"
+
+
 @dataclass(frozen=True)
 class InterviewQuestion:
     id: uuid.UUID
@@ -55,6 +62,7 @@ class InterviewSession:
     user_id: uuid.UUID
     job_id: uuid.UUID | None
     target_role: str
+    mode: InterviewMode
     status: InterviewStatus
     max_questions: int
     base_question_count: int

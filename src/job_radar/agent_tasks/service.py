@@ -21,10 +21,47 @@ from job_radar.agent_tasks.graph import (
 from job_radar.agent_tasks.repository import TaskRepository
 
 
+def _observability_payload(state: dict) -> dict:
+    traces = [item for item in state.get("traces", []) if isinstance(item, dict)]
+    model_traces = [item for item in traces if item.get("kind") == "model"]
+    tool_traces = [item for item in traces if item.get("kind") == "tool"]
+    known_tokens = [item["tokens"] for item in traces if isinstance(item.get("tokens"), int)]
+    known_input_tokens = [
+        item["input_tokens"] for item in traces if isinstance(item.get("input_tokens"), int)
+    ]
+    known_output_tokens = [
+        item["output_tokens"] for item in traces if isinstance(item.get("output_tokens"), int)
+    ]
+    if not traces:
+        usage_state = "none"
+    elif len(known_tokens) == len(traces):
+        usage_state = "known"
+    elif known_tokens:
+        usage_state = "partial"
+    else:
+        usage_state = "unknown"
+    return {
+        "traces": traces[:100],
+        "model_attempts": len(model_traces),
+        "tool_attempts": len(tool_traces),
+        "failures": sum(item.get("status") == "failed" for item in traces),
+        "cached_steps": sum(item.get("status") == "cached" for item in traces),
+        "active_seconds": round(float(state.get("active_seconds", 0.0)), 3),
+        "model_active_seconds": round(sum(float(item.get("active_seconds", 0.0)) for item in model_traces), 3),
+        "tool_active_seconds": round(sum(float(item.get("active_seconds", 0.0)) for item in tool_traces), 3),
+        "tokens": sum(known_tokens) if known_tokens else None,
+        "input_tokens": sum(known_input_tokens) if known_input_tokens else None,
+        "output_tokens": sum(known_output_tokens) if known_output_tokens else None,
+        "usage_state": usage_state,
+        "memory_count": len(state.get("memory_context", [])),
+    }
+
+
 class AgentTaskService:
-    def __init__(self, uow_factory, llm, executor, database_url):
+    def __init__(self, uow_factory, llm, executor, database_url, memory_recall=None):
         self.repo = TaskRepository(uow_factory)
         self.llm, self.executor, self.database_url = llm, executor, database_url
+        self.memory_recall = memory_recall
 
     async def start(self, request):
         task = await self.repo.create(request.user_id, request.request_id, request.goal, request.conversation_id)
@@ -32,6 +69,15 @@ class AgentTaskService:
 
     async def resume(self, task_id, request):
         return await self.execute(request.user_id, task_id, request)
+
+    async def delete(self, user_id, task_id) -> None:
+        async def delete_checkpoint():
+            async with postgres_checkpointer(self.database_url) as saver:
+                await saver.adelete_thread(str(task_id))
+
+        # Ownership, terminal-state validation and checkpoint cleanup all occur
+        # under the repository's execution lock, also held by resume().
+        await self.repo.delete_terminal(user_id, task_id, delete_checkpoint=delete_checkpoint)
 
     async def execute(self, user_id, task_id, request=None):
         task = await self.repo.get(user_id, task_id, detail=False)
@@ -44,7 +90,10 @@ class AgentTaskService:
                 if not acquired:
                     raise HTTPException(409, "任务正在执行，请稍后刷新")
                 task = await self.repo.get(user_id, task_id, detail=False)
-                graph = TaskGraph(self.llm, self.executor, self.repo, saver).graph
+                graph = TaskGraph(
+                    self.llm, self.executor, self.repo, saver,
+                    memory_recall=self.memory_recall,
+                ).graph
                 config = {"configurable": {"thread_id": str(task_id), "user_id": str(user_id)},
                           "recursion_limit": 100}
                 snapshot = await graph.aget_state(config)
@@ -101,6 +150,8 @@ class AgentTaskService:
         status = "waiting_user" if pending else state.get("status", "running")
         result = {"summary": state.get("summary", ""), "artifacts": state.get("artifacts", []),
                   "issues": state.get("issues", []), "pending": pending,
+                  "memories": state.get("memory_context", []),
+                  "observability": _observability_payload(state),
                   "budget": {"tool_calls": state.get("calls", 0), "tool_limit": GLOBAL_CALLS,
                              "role_calls": state.get("role_calls", 0), "role_limit": ROLE_CALLS,
                              "model_calls": state.get("model_calls", 0), "model_limit": MODEL_CALLS,

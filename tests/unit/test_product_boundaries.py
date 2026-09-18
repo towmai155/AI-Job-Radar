@@ -91,8 +91,16 @@ def test_removed_hr_draft_module_does_not_return() -> None:
 
 def test_interview_page_keeps_job_library_linkage() -> None:
     page = (ROOT / "apps/web/src/pages/InterviewPage.tsx").read_text(encoding="utf-8")
-    for marker in ("selectedJobId", "/api/v1/jobs?", "job_id", "选择职位库岗位"):
+    for marker in (
+        "selectedJobId",
+        "/api/v1/jobs?",
+        "job_id",
+        "mode",
+        "Hybrid",
+        "选择职位库岗位",
+    ):
         assert marker in page, f"interview/job linkage is missing: {marker}"
+    assert (ROOT / "prompts/interview_question_generation.txt").exists()
 
 
 def test_job_analysis_replaces_application_draft_product_entry() -> None:
@@ -107,6 +115,22 @@ def test_job_analysis_replaces_application_draft_product_entry() -> None:
         "interview_focus",
     ):
         assert marker in page
+
+
+def test_professional_agent_generation_keeps_artifacts_budget_and_confirmed_writes_separate() -> None:
+    registry = (ROOT / "src/job_radar/agent_tasks/registry.py").read_text(encoding="utf-8")
+    repository = (ROOT / "src/job_radar/agent_tasks/repository.py").read_text(encoding="utf-8")
+    artifacts = (ROOT / "src/job_radar/agent_tasks/artifacts.py").read_text(encoding="utf-8")
+    rag = (ROOT / "src/job_radar/rag/service.py").read_text(encoding="utf-8")
+    for marker in ("generate_job_analysis", "generate_resume_optimization", "list_resume_candidates", "save_job_analysis"):
+        assert marker in registry
+    assert "stale_preview" in repository
+    assert "analysis_input_fingerprint" in repository
+    assert "business_record_id" in artifacts
+    assert "budget: TaskBudgetContext" in rag
+    prompt = (ROOT / "prompts/agent_tasks.txt").read_text(encoding="utf-8")
+    assert "generate_job_analysis" in prompt
+    assert "save_job_analysis" in prompt
 
 
 def test_retired_job_match_feature_does_not_return() -> None:

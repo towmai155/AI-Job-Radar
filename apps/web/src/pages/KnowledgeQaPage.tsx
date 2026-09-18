@@ -136,7 +136,7 @@ function streamStageLabel(data: Record<string, unknown>): string {
   }
 }
 
-export function KnowledgeQaPage({ userId }: { userId: string }) {
+export function KnowledgeQaPage({ userId, onOpenJobAnalysis }: { userId: string; onOpenJobAnalysis?: () => void }) {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage]);
   const [selectedTypes, setSelectedTypes] = useState<KnowledgeType[]>([]);
@@ -435,7 +435,7 @@ export function KnowledgeQaPage({ userId }: { userId: string }) {
         detail="混合检索提供知识证据，会话记忆保持上下文，长期记忆保存你的目标、技能与偏好。"
       />
 
-      <AgentTasksPanel key={userId} userId={userId} />
+      <AgentTasksPanel key={userId} userId={userId} onOpenJobAnalysis={onOpenJobAnalysis} />
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Panel className="min-w-0 border-[#26304c] bg-[#0b0f1d] p-4 text-slate-100">

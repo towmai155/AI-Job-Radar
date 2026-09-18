@@ -9,6 +9,7 @@ from collections.abc import Callable
 
 from job_radar.core.config import Settings
 from job_radar.db.uow import SqlAlchemyUnitOfWork
+from job_radar.llm.budget import TaskBudgetContext
 from job_radar.llm.embedding import EmbeddingPort
 from job_radar.rag.chunking import chunk_document, text_hash
 from job_radar.rag.domain import (
@@ -41,7 +42,7 @@ class RagService:
         self._query_rewriter = query_rewriter
         self._settings = settings
 
-    async def ingest(self, document: KnowledgeDocumentInput) -> tuple[KnowledgeDocument, bool]:
+    async def ingest(self, document: KnowledgeDocumentInput, *, budget: TaskBudgetContext | None = None) -> tuple[KnowledgeDocument, bool]:
         if document.document_type not in DOCUMENT_TYPES:
             raise ValueError(f"unsupported document type: {document.document_type}")
         chunks = chunk_document(
@@ -51,7 +52,7 @@ class RagService:
         )
         if not chunks:
             raise ValueError("document content is empty after cleaning")
-        embeddings = await self._embedding.embed_documents([chunk.content for chunk in chunks])
+        embeddings = await self._embedding.embed_documents([chunk.content for chunk in chunks], budget=budget)
         self._validate_embeddings(embeddings)
         async with self._uow_factory() as uow:
             assert uow.session is not None
@@ -69,16 +70,17 @@ class RagService:
         *,
         document_types: tuple[str, ...] = (),
         top_k: int = 5,
+        budget: TaskBudgetContext | None = None,
     ) -> RetrievalResult:
         queries = await self._rewrite_or_original(query)
         rankings, chunks, dense_scores, sparse_scores = await self._retrieve(
-            user_id, queries, document_types
+            user_id, queries, document_types, budget
         )
         retried = self._is_low_confidence(rankings, dense_scores, sparse_scores)
         if retried:
             expanded = await self._expand_or_original(query)
             more_rankings, more_chunks, more_dense, more_sparse = await self._retrieve(
-                user_id, expanded, document_types
+                user_id, expanded, document_types, budget
             )
             rankings.extend(more_rankings)
             chunks.update(more_chunks)
@@ -107,7 +109,7 @@ class RagService:
             hits=hits,
         )
 
-    async def reindex(self, user_id: uuid.UUID, *, batch_size: int = 64) -> int:
+    async def reindex(self, user_id: uuid.UUID, *, batch_size: int = 64, budget: TaskBudgetContext | None = None) -> int:
         async with self._uow_factory() as uow:
             assert uow.session is not None
             inputs = await RagRepository(uow.session).embedding_inputs(user_id)
@@ -116,7 +118,7 @@ class RagService:
         replacements: list[tuple[uuid.UUID, list[float]]] = []
         for offset in range(0, len(inputs), batch_size):
             batch = inputs[offset : offset + batch_size]
-            vectors = await self._embedding.embed_documents([content for _, content in batch])
+            vectors = await self._embedding.embed_documents([content for _, content in batch], budget=budget)
             self._validate_embeddings(vectors)
             replacements.extend(
                 (chunk_id, vector) for (chunk_id, _), vector in zip(batch, vectors, strict=True)
@@ -198,14 +200,14 @@ class RagService:
             )
 
     async def _retrieve(
-        self, user_id: uuid.UUID, queries: list[str], document_types: tuple[str, ...]
+        self, user_id: uuid.UUID, queries: list[str], document_types: tuple[str, ...], budget: TaskBudgetContext | None
     ) -> tuple[
         list[list[uuid.UUID]],
         dict[uuid.UUID, StoredChunk],
         dict[uuid.UUID, float],
         dict[uuid.UUID, float],
     ]:
-        embeddings = await asyncio.gather(*(self._embedding.embed_query(item) for item in queries))
+        embeddings = await asyncio.gather(*(self._embedding.embed_query(item, budget=budget) for item in queries))
         for vector in embeddings:
             self._validate_embeddings([vector])
         dense_tasks = [self._dense_search(user_id, vector, document_types) for vector in embeddings]

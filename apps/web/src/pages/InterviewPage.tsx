@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BarChart3, BriefcaseBusiness, MapPin, Mic2, SendHorizontal } from "lucide-react";
 import {
   Badge,
@@ -21,12 +21,14 @@ export function InterviewPage({ userId }: { userId: string }) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [selectedJobId, setSelectedJobId] = useState("");
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
+  const [mode, setMode] = useState<InterviewSession["mode"]>("hybrid");
   const [loadingJobs, setLoadingJobs] = useState(true);
   const [session, setSession] = useState<InterviewSession | null>(null);
   const [answer, setAnswer] = useState("");
   const [report, setReport] = useState<InterviewReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const answerRequestIds = useRef(new Map<string, string>());
 
   useEffect(() => {
     let active = true;
@@ -65,6 +67,7 @@ export function InterviewPage({ userId }: { userId: string }) {
           body: JSON.stringify({
             user_id: userId,
             job_id: selectedJobId,
+            mode,
             max_questions: 3,
           }),
         }),
@@ -77,16 +80,20 @@ export function InterviewPage({ userId }: { userId: string }) {
   }
   async function submitAnswer() {
     if (!session || !answer.trim()) return;
+    const turnKey = session.turns.find((turn) => !turn.answer)?.id ?? session.id;
+    const requestId = answerRequestIds.current.get(turnKey) ?? crypto.randomUUID();
+    answerRequestIds.current.set(turnKey, requestId);
     setBusy(true);
     setError(null);
     try {
       const result = await api<AnswerResult>(
         `/api/v1/interviews/${session.id}/answers`,
-        { method: "POST", body: JSON.stringify({ user_id: userId, answer }) },
+          { method: "POST", body: JSON.stringify({ user_id: userId, request_id: requestId, answer }) },
       );
       setSession(result.session);
       setReport(result.report);
       setAnswer("");
+      answerRequestIds.current.delete(turnKey);
     } catch (reason) {
       setError((reason as Error).message);
     } finally {
@@ -138,6 +145,17 @@ export function InterviewPage({ userId }: { userId: string }) {
               {!jobs.length && <option value="">职位库暂无数据</option>}
               {jobs.map((job) => <option key={job.id} value={job.id}>{job.company}｜{job.title}{job.city ? `｜${job.city}` : ""}</option>)}
             </select>
+            <label htmlFor="interview-mode" className="mt-5 block text-sm font-semibold">出题模式</label>
+            <select
+              id="interview-mode"
+              value={mode}
+              onChange={(event) => setMode(event.target.value as InterviewSession["mode"])}
+              disabled={busy}
+              className="mt-2 min-h-11 w-full rounded-md border border-stone-300 bg-stone-50 px-3 py-2"
+            >
+              <option value="hybrid">Hybrid：模型追问 + 题库兜底</option>
+              <option value="curated">Curated：仅使用题库</option>
+            </select>
             {selectedJob && (
               <div className="mt-5 rounded-lg border border-stone-200 bg-stone-50 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -149,7 +167,7 @@ export function InterviewPage({ userId }: { userId: string }) {
               </div>
             )}
             {!loadingJobs && !jobs.length && <p className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">请先到“职位库”手动导入一条 JD，再开始岗位专项面试。</p>}
-            <p className="mt-4 text-sm text-pretty text-stone-500">本次进行 3 道主问题。系统会先将所选 JD 写入本地 RAG，再检索简历、项目和历史面试复盘。</p>
+            <p className="mt-4 text-sm text-pretty text-stone-500">Hybrid 会先把 JD 写入本地 RAG，再结合简历、项目和历史复盘生成下一问；模型失败或预算不足时自动回到题库。本次进行 3 道主问题。</p>
           <Button
             onClick={start}
             disabled={busy || !selectedJobId || !selectedJob}
@@ -172,7 +190,10 @@ export function InterviewPage({ userId }: { userId: string }) {
         <div className="grid gap-6 xl:grid-cols-[1.25fr_0.75fr]">
           <Panel>
             <div className="flex items-center justify-between">
-              <Badge tone="orange">{session.status}</Badge>
+              <div className="flex items-center gap-2">
+                <Badge tone="orange">{session.status}</Badge>
+                <Badge tone="stone">{session.mode === "hybrid" ? "HYBRID" : "CURATED"}</Badge>
+              </div>
               <span className="font-mono text-xs tabular-nums text-stone-500">
                 {session.turns.filter((item) => item.answer).length} / 3
               </span>

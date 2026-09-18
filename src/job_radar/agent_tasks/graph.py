@@ -14,7 +14,8 @@ from langgraph.types import interrupt
 from pydantic import ValidationError
 
 from job_radar.agent_tasks.contracts import Artifact, Decision, Plan
-from job_radar.agent_tasks.registry import tool_schemas, validate_call
+from job_radar.agent_tasks.registry import REGISTRY, tool_schemas, validate_call
+from job_radar.llm.budget import BudgetExhausted, TaskBudgetContext
 from job_radar.llm.prompts import load_prompt
 
 GLOBAL_CALLS = 12
@@ -27,6 +28,8 @@ CONTEXT_CHARS = 24000
 
 class TaskState(TypedDict):
     goal: str
+    memory_context: list[dict]
+    traces: list[dict]
     plan: list[str]
     role_index: int
     decision: dict
@@ -46,7 +49,7 @@ class TaskState(TypedDict):
 
 
 def initial_task(goal: str) -> TaskState:
-    return dict(goal=goal, plan=[], role_index=0, decision={}, artifacts=[], observations=[],
+    return dict(goal=goal, memory_context=[], traces=[], plan=[], role_index=0, decision={}, artifacts=[], observations=[],
                 seen=[], calls=0, role_calls=0, model_calls=0, failures=0,
                 active_seconds=0.0, issues=[], reply="", preview={}, status="running", summary="")
 
@@ -78,6 +81,33 @@ def bounded(value, limit=CONTEXT_CHARS):
     return value
 
 
+def _trace(
+    *,
+    kind: str,
+    name: str,
+    status: str,
+    active_seconds: float,
+    input_chars: int = 0,
+    output_chars: int = 0,
+    budget: dict | None = None,
+    error: str | None = None,
+) -> dict:
+    usage = budget or {}
+    return {
+        "kind": kind,
+        "name": name[:120],
+        "status": status,
+        "active_seconds": round(max(0.0, active_seconds), 3),
+        "input_chars": max(0, input_chars),
+        "output_chars": max(0, output_chars),
+        "tokens": usage.get("tokens") if isinstance(usage.get("tokens"), int) else None,
+        "input_tokens": usage.get("input_tokens") if isinstance(usage.get("input_tokens"), int) else None,
+        "output_tokens": usage.get("output_tokens") if isinstance(usage.get("output_tokens"), int) else None,
+        "usage_state": usage.get("usage_state", "none"),
+        "error": error,
+    }
+
+
 def evidence_ids(value):
     found = set()
     if isinstance(value, dict):
@@ -92,15 +122,16 @@ def evidence_ids(value):
 
 
 class TaskGraph:
-    def __init__(self, llm, executor, repository, checkpointer):
+    def __init__(self, llm, executor, repository, checkpointer, memory_recall=None):
         self.llm, self.executor, self.repo = llm, executor, repository
+        self.memory_recall = memory_recall
         builder = StateGraph(TaskState)
         for name in ("coordinate", "decide", "tool", "question", "confirmation", "artifact", "finish"):
             builder.add_node(name, getattr(self, name))
         builder.add_edge(START, "coordinate")
         builder.add_conditional_edges("coordinate", lambda s: "decide" if s["plan"] else "finish")
         builder.add_conditional_edges("decide", self.route)
-        builder.add_conditional_edges("tool", lambda s: "confirmation" if s["preview"] else "decide")
+        builder.add_conditional_edges("tool", self.route_tool)
         builder.add_edge("question", "decide")
         builder.add_edge("confirmation", "decide")
         builder.add_conditional_edges("artifact", lambda s: "finish" if exhausted(s) or s["role_index"] >= len(s["plan"]) else "decide")
@@ -113,15 +144,32 @@ class TaskGraph:
         count = 0
         error = None
         result = None
+        attempt_traces = []
+        input_chars = len(json.dumps(payload, ensure_ascii=False, default=str))
         for attempt in range(2):
-            if s["model_calls"] + count >= MODEL_CALLS:
+            if count >= 2 or s["model_calls"] + count >= MODEL_CALLS:
                 break
             key = f"model:{s['model_calls'] + count}"
-            count += 1
             task_id = self.task_id(config)
             cached = await self.repo.begin_step(task_id, key, payload.get("agent", "coordinator"), operation)
             if cached is not None:
-                replay_seconds += cached.get("active_seconds", 60.0)
+                cached_seconds = cached.get("active_seconds", 60.0)
+                replay_seconds += cached_seconds
+                cached_error = cached.get("error")
+                cached_budget = cached.get("budget")
+                # A gateway call can include JSON repair. Replaying its saved
+                # result must consume the same allowance as the original call.
+                count += max(1, cached_budget.get("model_requests", 1)) if isinstance(cached_budget, dict) else 1
+                attempt_traces.append(_trace(
+                    kind="model",
+                    name=operation,
+                    status="failed" if cached_error else "cached",
+                    active_seconds=cached_seconds,
+                    input_chars=input_chars,
+                    output_chars=len(json.dumps(cached.get("data", {}), ensure_ascii=False, default=str)),
+                    budget=cached_budget if isinstance(cached_budget, dict) else None,
+                    error=cached_error,
+                ))
                 if cached.get("error"):
                     error = cached["error"]
                     if cached.get("format_error"):
@@ -131,6 +179,10 @@ class TaskGraph:
                 break
             call_started = time.monotonic()
             format_error = False
+            # Gateway JSON repair and schema retry share one two-request limit.
+            call_budget = TaskBudgetContext(
+                request_limit=min(2 - count, MODEL_CALLS - s["model_calls"] - count)
+            )
             try:
                 remaining = ACTIVE_SECONDS - s["active_seconds"] - (time.monotonic() - started)
                 async with asyncio.timeout(max(0.001, min(60, remaining))):
@@ -138,30 +190,70 @@ class TaskGraph:
                         load_prompt("agent_tasks.txt"),
                         {"operation": operation, **payload, "schema": schema.model_json_schema(),
                          "format_retry": bool(attempt)},
+                        budget=call_budget,
                     )
                 result = schema.model_validate(raw)
             except ValidationError:
                 error = "模型决策格式无效"
                 format_error = True
+            except BudgetExhausted:
+                error = "模型预算耗尽，无法继续修复决策格式"
             except Exception:
                 # Provider exceptions may contain credentials or full HTTP bodies.
                 error = "模型调用失败，请检查模型配置后恢复任务"
+            elapsed = time.monotonic() - call_started
+            count += max(1, call_budget.requests_used)
+            output_data = result.model_dump() if result else {}
+            budget_view = call_budget.view()
             await self.repo.finish_step(task_id, key, {
-                "data": result.model_dump() if result else {}, "error": None if result else error,
-                "format_error": format_error, "active_seconds": time.monotonic() - call_started})
+                "data": output_data, "error": None if result else error,
+                "format_error": format_error, "active_seconds": elapsed,
+                "input_chars": input_chars, "output_chars": len(json.dumps(output_data, ensure_ascii=False)),
+                "budget": budget_view, "attempts": attempt + 1,
+            })
+            attempt_traces.append(_trace(
+                kind="model",
+                name=operation,
+                status="complete" if result else "failed",
+                active_seconds=elapsed,
+                input_chars=input_chars,
+                output_chars=len(json.dumps(output_data, ensure_ascii=False)),
+                budget=budget_view,
+                error=None if result else error,
+            ))
             if result is not None or not format_error:
                 break
         changes = {"model_calls": s["model_calls"] + count,
-                   "active_seconds": s["active_seconds"] + time.monotonic() - started + replay_seconds}
+                   "active_seconds": s["active_seconds"] + time.monotonic() - started + replay_seconds,
+                   "traces": [*s.get("traces", []), *attempt_traces]}
         if result is None:
             changes.update(failures=s["failures"] + 1, issues=[*s["issues"], error or "模型预算耗尽"])
         return result, changes
 
     async def coordinate(self, s: TaskState, config: RunnableConfig):
-        plan, changes = await self.model(s, Plan, "agent_coordinate", {"goal": s["goal"]}, config)
+        memory_context = list(s.get("memory_context", []))
+        recall_issue = None
+        if self.memory_recall is not None and not memory_context:
+            try:
+                user_id = uuid.UUID(config["configurable"]["user_id"])
+                recall = getattr(self.memory_recall, "recall_for_agent", self.memory_recall)
+                memory_context = await recall(user_id, s["goal"])
+            except Exception:
+                # Memory is an enhancement, not a reason to fail the user's task.
+                recall_issue = "长期记忆暂时不可用，已继续执行任务"
+        plan, changes = await self.model(
+            s,
+            Plan,
+            "agent_coordinate",
+            {"goal": s["goal"], "memory_context": bounded(memory_context, 5000)},
+            config,
+        )
         agents = list(dict.fromkeys(plan.agents)) if plan else []
         await self.repo.event(self.task_id(config), "plan", "routing", {"agents": agents})
-        return {**changes, "plan": agents}
+        issues = list(changes.get("issues", s["issues"]))
+        if recall_issue:
+            issues.append(recall_issue)
+        return {**changes, "plan": agents, "memory_context": memory_context, "issues": issues}
 
     async def decide(self, s: TaskState, config: RunnableConfig):
         if exhausted(s):
@@ -169,9 +261,14 @@ class TaskGraph:
                                  "gaps": ["仍有信息未收集，请查看步骤结果。"]}}
         role = s["plan"][s["role_index"]]
         payload = {"goal": s["goal"], "agent": role, "reply": s["reply"],
+                   "memory_context": bounded(s.get("memory_context", []), 5000),
                    "artifacts": bounded(s["artifacts"], 9000),
                    "observations": bounded(s["observations"], 10000),
-                   "available_tools": tool_schemas(role) if s["role_calls"] < ROLE_CALLS else {}}
+                   "available_tools": (
+                       tool_schemas(role)
+                       if s["role_calls"] < ROLE_CALLS
+                       else tool_schemas(role, unbounded_only=True)
+                   )}
         decision, changes = await self.model(s, Decision, "agent_specialist", payload, config)
         return {**changes, "decision": decision.model_dump() if decision else
                 {"action": "finish", "summary": "该阶段未完成，模型未返回有效结果。"}}
@@ -180,12 +277,39 @@ class TaskGraph:
     def route(s):
         action = s["decision"].get("action")
         if action == "call_tool":
-            if exhausted(s) or s["role_calls"] >= ROLE_CALLS:
+            spec = REGISTRY.get(s["decision"].get("tool") or "")
+            role_budget_exhausted = s["role_calls"] >= ROLE_CALLS and (
+                spec is None or spec.counts_toward_role_budget
+            )
+            if exhausted(s) or role_budget_exhausted:
                 return "artifact"
             return "tool"
         if action == "ask_user":
             return "question"
         return "artifact"
+
+    @staticmethod
+    def route_tool(s):
+        """Skip an extra coordinator call between interview turns."""
+        if s["preview"]:
+            return "confirmation"
+        latest = s["observations"][-1] if s["observations"] else {}
+        if latest.get("error"):
+            return "decide"
+        name = latest.get("tool")
+        data = latest.get("data", {}) if isinstance(latest, dict) else {}
+        session = data.get("session", {}) if isinstance(data, dict) else {}
+        if name == "start_mock_interview" and session.get("current_prompt"):
+            return "question"
+        if name == "answer_mock_interview":
+            report = data.get("report") if isinstance(data, dict) else None
+            if report or session.get("status") == "COMPLETED":
+                return "artifact"
+            if data.get("next_prompt") or session.get("current_prompt"):
+                return "question"
+        if name == "complete_mock_interview" and data.get("report"):
+            return "artifact"
+        return "decide"
 
     @staticmethod
     def task_id(config):
@@ -199,34 +323,109 @@ class TaskGraph:
         task_id = self.task_id(config)
         user_id = uuid.UUID(config["configurable"]["user_id"])
         key = f"tool:{s['calls']}"
-        fingerprint = json.dumps([role, name, arguments], sort_keys=True)
+        fingerprint_parts: list[object] = [role, name, arguments]
+        if name == "answer_mock_interview":
+            session_id = str(arguments.get("session_id", "")) if isinstance(arguments, dict) else ""
+            for observation in reversed(s["observations"]):
+                session = observation.get("data", {}).get("session", {})
+                if session.get("id") == session_id:
+                    fingerprint_parts.append(session.get("current_turn_id"))
+                    break
+        fingerprint = json.dumps(fingerprint_parts, sort_keys=True)
         preview = {}
+        nested_budget = TaskBudgetContext(request_limit=max(0, MODEL_CALLS - s["model_calls"]))
         result = await self.repo.begin_step(task_id, key, role, name[:100])
+        cached_step = result is not None
         if result is None:
             try:
                 spec, clean = validate_call(role, name, arguments)
                 if fingerprint in s["seen"]:
                     raise ValueError("重复工具调用")
-                if spec.effect == "local_write":
-                    preview = await self.repo.preview(user_id, task_id, uuid.uuid5(task_id, key), clean)
+                if spec.effect == "local_write" and spec.requires_confirmation:
+                    preview = await self.repo.preview(
+                        user_id, task_id, uuid.uuid5(task_id, key), clean, tool=name
+                    )
                     result = {"tool": name, "data": {"preview": preview}, "error": None}
                 else:
                     async with asyncio.timeout(max(0.001, ACTIVE_SECONDS - s["active_seconds"])):
-                        result = await self.executor.read(user_id, role, name, clean, s["goal"])
+                        result = await self.executor.read(
+                            user_id, role, name, clean, s["goal"], task_id=task_id, budget=nested_budget
+                        )
                     result = bounded(result, 10000)
-            except (ValueError, ValidationError):
-                result = {"tool": name, "error": "工具未授权、参数无效或重复调用"}
+                    if nested_budget.requests_used:
+                        result["budget"] = nested_budget.view()
+            except BudgetExhausted:
+                result = {"tool": name, "error": "任务模型与向量调用预算已用完"}
+            except ValueError as exc:
+                error = "重复工具调用" if str(exc) == "重复工具调用" else "工具未授权或参数无效"
+                result = {"tool": name, "error": error}
+            except ValidationError:
+                result = {"tool": name, "error": "工具未授权或参数无效"}
             except Exception:
                 result = {"tool": name, "error": "工具执行失败；未自动重试"}
+            elapsed = time.monotonic() - started
+            result["observability"] = {
+                "active_seconds": round(max(0.0, elapsed), 3),
+                "input_chars": len(json.dumps(arguments, ensure_ascii=False, default=str)),
+                "output_chars": len(json.dumps(result, ensure_ascii=False, default=str)),
+            }
             await self.repo.finish_step(task_id, key, result)
+        else:
+            elapsed = result.get(
+                "active_seconds",
+                result.get("observability", {}).get("active_seconds", 0.0),
+            )
         preview = result.get("data", {}).get("preview", {})
         await self.repo.event(task_id, key, "tool", {"agent": role, "tool": name[:100],
                               "status": "failed" if result.get("error") else "complete"})
+        role_call_cost = 1 if (REGISTRY.get(name) is None or REGISTRY[name].counts_toward_role_budget) else 0
+        decision = s["decision"]
+        data = result.get("data", {}) if isinstance(result, dict) else {}
+        if not result.get("error") and name == "start_mock_interview":
+            prompt = data.get("session", {}).get("current_prompt")
+            if prompt:
+                decision = {"action": "ask_user", "question": prompt}
+        elif not result.get("error") and name == "answer_mock_interview":
+            report = data.get("report")
+            session = data.get("session", {})
+            if report or session.get("status") == "COMPLETED":
+                decision = {
+                    "action": "finish",
+                    "summary": (report or {}).get("summary", "模拟面试已完成。"),
+                    "gaps": (report or {}).get("gaps", []),
+                }
+            elif data.get("next_prompt") or session.get("current_prompt"):
+                decision = {
+                    "action": "ask_user",
+                    "question": data.get("next_prompt") or session.get("current_prompt"),
+                }
+        elif not result.get("error") and name == "complete_mock_interview":
+            report = data.get("report") or {}
+            decision = {
+                "action": "finish",
+                "summary": report.get("summary", "模拟面试已完成。"),
+                "gaps": report.get("gaps", []),
+            }
+        tool_budget = result.get("budget") if isinstance(result.get("budget"), dict) else None
+        trace = _trace(
+            kind="tool",
+            name=name,
+            status="failed" if result.get("error") else ("cached" if cached_step else "complete"),
+            active_seconds=elapsed,
+            input_chars=len(json.dumps(arguments, ensure_ascii=False, default=str)),
+            output_chars=len(json.dumps(result, ensure_ascii=False, default=str)),
+            budget=tool_budget,
+            error=result.get("error"),
+        )
         return {"observations": [*s["observations"], result], "calls": s["calls"] + 1,
-                "role_calls": s["role_calls"] + 1, "preview": preview,
+                "role_calls": s["role_calls"] + role_call_cost, "preview": preview,
                 "seen": [*s["seen"], fingerprint],
                 "failures": s["failures"] + bool(result.get("error")),
-                "active_seconds": s["active_seconds"] + time.monotonic() - started}
+                "model_calls": s["model_calls"] + nested_budget.requests_used,
+                "active_seconds": s["active_seconds"] + time.monotonic() - started,
+                "reply": "" if name == "answer_mock_interview" else s["reply"],
+                "decision": decision,
+                "traces": [*s.get("traces", []), trace]}
 
     @staticmethod
     def question(s: TaskState):
@@ -241,7 +440,7 @@ class TaskGraph:
         result = await self.repo.confirm(uuid.UUID(config["configurable"]["user_id"]),
                                          self.task_id(config), preview_id, reply["approved"])
         return {"preview": {}, "observations": [*s["observations"],
-                {"tool": "prepare_application", "data": result}]}
+                {"tool": s["preview"].get("tool", "prepare_application"), "data": result}]}
 
     async def artifact(self, s: TaskState, config: RunnableConfig):
         role = s["plan"][s["role_index"]]
@@ -254,10 +453,24 @@ class TaskGraph:
         if not evidence:
             gaps = [*gaps, "本阶段没有有效证据引用，建议需补充核实。"]
         selected_job_id = None
+        interview_report = None
         for observation in s["observations"]:
             if observation.get("tool") == "get_job_detail":
                 selected_job_id = observation.get("data", {}).get("job", {}).get("id")
-        artifact = Artifact(agent=role, summary=s["decision"].get("summary") or "本阶段没有生成总结。",
+            if observation.get("tool") == "start_mock_interview":
+                session = observation.get("data", {}).get("session", {})
+                selected_job_id = selected_job_id or session.get("job_id")
+            if observation.get("tool") in {"answer_mock_interview", "complete_mock_interview"}:
+                candidate = observation.get("data", {}).get("report")
+                if isinstance(candidate, dict):
+                    interview_report = candidate
+        summary = s["decision"].get("summary") or "本阶段没有生成总结。"
+        if interview_report:
+            score = interview_report.get("total_score")
+            report_summary = interview_report.get("summary", "")
+            summary = f"{summary}\n模拟面试评分：{score}。{report_summary}".strip()
+            gaps = list(dict.fromkeys([*gaps, *interview_report.get("gaps", [])]))[:10]
+        artifact = Artifact(agent=role, summary=summary,
                             evidence=evidence, gaps=gaps, selected_job_id=selected_job_id).model_dump(mode="json")
         await self.repo.event(self.task_id(config), f"artifact:{role}", "artifact", artifact)
         return {"artifacts": [*s["artifacts"], artifact], "role_index": s["role_index"] + 1,

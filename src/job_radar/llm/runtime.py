@@ -7,6 +7,7 @@ from typing import Any
 
 import httpx
 
+from job_radar.llm.budget import TaskBudgetContext
 from job_radar.llm.deterministic import DeterministicModel
 from job_radar.llm.embedding import FakeEmbedding
 from job_radar.llm.port import LLMPort
@@ -36,19 +37,31 @@ class RuntimeModelGateway(LLMPort):
         self._fake_embedding = FakeEmbedding(512)
         self._fake_llm = DeterministicModel()
 
-    async def embed_documents(self, texts: list[str]) -> list[list[float]]:
+    async def embed_documents(self, texts: list[str], *, budget: TaskBudgetContext | None = None) -> list[list[float]]:
         settings = self._store.load()
         if settings.embedding_provider == "fake":
-            return await self._fake_embedding.embed_documents(texts)
-        return await self._embed(settings, texts)
+            if budget is not None:
+                budget.reserve("embedding")
+            vectors = await self._fake_embedding.embed_documents(texts)
+            if budget is not None:
+                budget.reconcile()
+            return vectors
+        return await self._embed(settings, texts, budget=budget)
 
-    async def embed_query(self, text: str) -> list[float]:
-        return (await self.embed_documents([text]))[0]
+    async def embed_query(self, text: str, *, budget: TaskBudgetContext | None = None) -> list[float]:
+        return (await self.embed_documents([text], budget=budget))[0]
 
-    async def generate_json(self, system_prompt: str, payload: dict[str, Any]) -> dict[str, Any]:
+    async def generate_json(
+        self, system_prompt: str, payload: dict[str, Any], *, budget: TaskBudgetContext | None = None
+    ) -> dict[str, Any]:
+        if budget is not None:
+            budget.reserve(str(payload.get("operation", "generation")))
         settings = self._store.load()
         if settings.chat_provider == "fake":
-            return await self._fake_llm.generate_json(system_prompt, payload)
+            value = await self._fake_llm.generate_json(system_prompt, payload)
+            if budget is not None:
+                budget.reconcile()
+            return value
         if not settings.chat_model:
             raise ModelProviderError("未配置 Chat 模型名称。")
         expected_fields = _expected_output_fields(payload)
@@ -73,6 +86,8 @@ class RuntimeModelGateway(LLMPort):
             "/chat/completions",
             request_payload,
         )
+        if budget is not None:
+            budget.reconcile(**_usage_breakdown(response))
         try:
             parsed = _parse_json_response(response)
             if _has_expected_fields(parsed, expected_fields):
@@ -81,6 +96,8 @@ class RuntimeModelGateway(LLMPort):
             pass
         invalid_content = _response_content(response)[:6000]
 
+        if budget is not None:
+            budget.reserve("json_repair")
         repair_response = await self._post(
             settings.chat_base_url,
             settings.chat_api_key,
@@ -110,6 +127,8 @@ class RuntimeModelGateway(LLMPort):
                 ],
             },
         )
+        if budget is not None:
+            budget.reconcile(**_usage_breakdown(repair_response))
         try:
             repaired = _parse_json_response(repair_response)
             if _has_expected_fields(repaired, expected_fields):
@@ -142,13 +161,15 @@ class RuntimeModelGateway(LLMPort):
             await self._client.aclose()
 
     async def _embed(
-        self, settings: RuntimeModelSettings, texts: list[str]
+        self, settings: RuntimeModelSettings, texts: list[str], *, budget: TaskBudgetContext | None = None
     ) -> list[list[float]]:
         if not settings.embedding_model:
             raise ModelProviderError("未配置 Embedding 模型名称。")
         embeddings: list[list[float]] = []
         for offset in range(0, len(texts), EMBEDDING_BATCH_SIZE):
             batch = texts[offset : offset + EMBEDDING_BATCH_SIZE]
+            if budget is not None:
+                budget.reserve("embedding")
             response = await self._post(
                 settings.embedding_base_url,
                 settings.embedding_api_key,
@@ -159,6 +180,8 @@ class RuntimeModelGateway(LLMPort):
                     "dimensions": settings.embedding_dimensions,
                 },
             )
+            if budget is not None:
+                budget.reconcile(**_usage_breakdown(response))
             try:
                 rows = sorted(response["data"], key=lambda item: int(item.get("index", 0)))
                 vectors = [[float(value) for value in item["embedding"]] for item in rows]
@@ -224,6 +247,31 @@ def _response_content(response: dict[str, Any]) -> str:
             for item in content
         )
     return str(content or "")
+
+
+def _usage_value(value: Any) -> int | None:
+    return int(value) if isinstance(value, int | float) and value >= 0 else None
+
+
+def _usage_breakdown(response: dict[str, Any]) -> dict[str, int | None]:
+    usage = response.get("usage")
+    if not isinstance(usage, dict):
+        return {"tokens": None, "input_tokens": None, "output_tokens": None}
+    input_tokens = _usage_value(usage.get("prompt_tokens"))
+    if input_tokens is None:
+        input_tokens = _usage_value(usage.get("input_tokens"))
+    output_tokens = _usage_value(usage.get("completion_tokens"))
+    if output_tokens is None:
+        output_tokens = _usage_value(usage.get("output_tokens"))
+    total = _usage_value(usage.get("total_tokens"))
+    if total is None and input_tokens is not None and output_tokens is not None:
+        total = input_tokens + output_tokens
+    return {"tokens": total, "input_tokens": input_tokens, "output_tokens": output_tokens}
+
+
+def _usage_tokens(response: dict[str, Any]) -> int | None:
+    """Backward-compatible total-token helper for provider adapters and tests."""
+    return _usage_breakdown(response)["tokens"]
 
 
 def _parse_json_response(response: dict[str, Any]) -> dict[str, Any]:

@@ -3,26 +3,36 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Awaitable, Callable
 from datetime import timedelta
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 
-from job_radar.agent_tasks.contracts import DraftArgs
+from job_radar.agent_tasks.contracts import DraftArgs, SaveJobAnalysisArgs
 from job_radar.applications.repository import ApplicationRepository
 from job_radar.db.models import (
     AgentActionPreviewRecord,
     AgentTaskEventRecord,
     AgentTaskRecord,
     AgentTaskStepRecord,
+    CandidateProfileRecord,
+    JobAnalysisRecord,
     JobRecord,
     KnowledgeConversationRecord,
+    ProfessionalArtifactRecord,
     UserRecord,
 )
+from job_radar.job_analyses.fingerprints import analysis_input_fingerprint
 
 
 class TaskRepository:
+    _preview_schemas = {
+        "prepare_application": DraftArgs,
+        "save_job_analysis": SaveJobAnalysisArgs,
+    }
+
     def __init__(self, uow_factory):
         self.uow = uow_factory
 
@@ -80,6 +90,40 @@ class TaskRepository:
                 .limit(limit).offset(offset))
             return [self.task_dict(row) for row in rows]
 
+    async def delete_terminal(
+        self, user_id, task_id, *, delete_checkpoint: Callable[[], Awaitable[None]]
+    ) -> None:
+        """Delete a finished task and its task-scoped records.
+
+        The advisory lock covers checkpoint cleanup and the business deletion;
+        database cascades remove steps, events and previews. Generated artifacts
+        use SET NULL for their task FK, so they are explicitly removed here too.
+        """
+        async with self.uow() as uow:
+            session = uow.session
+            lock_key = int.from_bytes(task_id.bytes[:8], "big", signed=True)
+            acquired = await session.scalar(
+                text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": lock_key}
+            )
+            if not acquired:
+                raise HTTPException(409, "任务正在执行，请稍后再试")
+            row = await session.scalar(
+                select(AgentTaskRecord).where(
+                    AgentTaskRecord.id == task_id,
+                    AgentTaskRecord.user_id == user_id,
+                ).with_for_update()
+            )
+            if row is None:
+                raise HTTPException(404, "任务不存在")
+            if row.status not in {"complete", "failed"}:
+                raise HTTPException(409, "只有已结束或失败的任务可以删除")
+            await delete_checkpoint()
+            await session.execute(delete(ProfessionalArtifactRecord).where(
+                ProfessionalArtifactRecord.task_id == task_id,
+                ProfessionalArtifactRecord.user_id == user_id,
+            ))
+            await session.delete(row)
+
     async def save(self, task_id, status, result):
         async with self.uow() as uow:
             row = await uow.session.get(AgentTaskRecord, task_id)
@@ -108,7 +152,7 @@ class TaskRepository:
             if inserted is not None:
                 return None
             if row.status == "started":
-                if tool == "prepare_application":
+                if tool in self._preview_schemas:
                     # Preview creation is idempotent; it never performs the write.
                     return None
                 row.status = "failed"
@@ -128,17 +172,39 @@ class TaskRepository:
                 "status": row.status, "expires_at": row.expires_at.isoformat(),
                 "reversible": False, "result": row.result}
 
-    async def preview(self, user_id, task_id, preview_id, arguments):
-        clean = DraftArgs.model_validate(arguments).model_dump(mode="json")
+    async def preview(self, user_id, task_id, preview_id, arguments, *, tool="prepare_application"):
+        """Create an immutable, tool-neutral confirmation envelope.
+
+        Target validation remains command-specific; this is deliberately not a
+        generic write executor.  New write commands must add their own commit
+        handler before they can be registered.
+        """
+        schema = self._preview_schemas.get(tool)
+        if schema is None:
+            raise ValueError("该预览命令尚未注册提交处理器")
+        clean = schema.model_validate(arguments).model_dump(mode="json")
         async with self.uow() as uow:
             s = uow.session
-            job = await s.scalar(select(JobRecord.id).where(
+            job = await s.scalar(select(JobRecord).where(
                 JobRecord.id == uuid.UUID(clean["job_id"]), JobRecord.user_id == user_id))
             if job is None:
                 raise HTTPException(404, "目标职位不存在")
+            preview_result = {}
+            if tool == "save_job_analysis":
+                artifact = await s.scalar(select(ProfessionalArtifactRecord).where(
+                    ProfessionalArtifactRecord.id == uuid.UUID(clean["artifact_id"]),
+                    ProfessionalArtifactRecord.user_id == user_id,
+                    ProfessionalArtifactRecord.task_id == task_id,
+                    ProfessionalArtifactRecord.kind == "job_analysis"))
+                if artifact is None or artifact.target.get("job_id") != clean["job_id"]:
+                    raise HTTPException(409, "岗位分析产物不属于当前任务或目标职位")
+                clean["content_hash"] = artifact.content_hash
+                clean["input_fingerprint"] = artifact.target.get("input_fingerprint")
+                preview_result = {"artifact_id": str(artifact.id), "content": artifact.content,
+                    "job": {"id": str(job.id), "company": job.company, "title": job.title}}
             await s.execute(insert(AgentActionPreviewRecord).values(
                 id=preview_id, task_id=task_id, user_id=user_id,
-                tool="prepare_application", arguments=clean, status="pending", result={},
+                tool=tool, arguments=clean, status="pending", result=preview_result,
                 expires_at=(await s.scalar(select(func.clock_timestamp()))) + timedelta(hours=24)
             ).on_conflict_do_nothing(index_elements=["id"]))
             row = await s.get(AgentActionPreviewRecord, preview_id)
@@ -161,12 +227,55 @@ class TaskRepository:
                 elif not approved:
                     row.status = "rejected"
                 else:
-                    args = DraftArgs.model_validate(row.arguments)
-                    # Draft, application event and confirmation commit together.
-                    application, _ = await ApplicationRepository(s).prepare(
-                        user_id, args.job_id, {"content": args.content}, f"agent-preview:{row.id}")
-                    row.status = "executed"
-                    row.result = {"application_id": str(application.id)}
+                    handler = {
+                        "prepare_application": self._commit_application,
+                        "save_job_analysis": self._commit_job_analysis,
+                    }.get(row.tool)
+                    if handler is None:
+                        raise HTTPException(409, "该预览没有已注册的提交处理器")
+                    await handler(s, row)
                 s.add(AgentTaskEventRecord(task_id=task_id, event_key=f"confirm:{row.id}",
                       kind="confirmation", detail={"preview_id": str(row.id), "status": row.status}))
             return self.preview_dict(row)
+
+    @staticmethod
+    async def _commit_application(s, row) -> None:
+        args = DraftArgs.model_validate(row.arguments)
+        application, _ = await ApplicationRepository(s).prepare(
+            row.user_id, args.job_id, {"content": args.content}, f"agent-preview:{row.id}"
+        )
+        row.status = "executed"
+        row.result = {"application_id": str(application.id)}
+
+    @staticmethod
+    async def _commit_job_analysis(s, row) -> None:
+        args = row.arguments
+        artifact = await s.scalar(select(ProfessionalArtifactRecord).where(
+            ProfessionalArtifactRecord.id == uuid.UUID(args["artifact_id"]),
+            ProfessionalArtifactRecord.user_id == row.user_id,
+            ProfessionalArtifactRecord.task_id == row.task_id,
+            ProfessionalArtifactRecord.kind == "job_analysis").with_for_update())
+        job = await s.scalar(select(JobRecord).where(
+            JobRecord.id == uuid.UUID(args["job_id"]), JobRecord.user_id == row.user_id).with_for_update())
+        profile = await s.scalar(select(CandidateProfileRecord).where(CandidateProfileRecord.user_id == row.user_id))
+        if artifact is None or job is None or profile is None or artifact.content_hash != args.get("content_hash"):
+            row.status = "stale_preview"
+            row.result = {**row.result, "reason": "产物或目标岗位已变化，请重新生成预览。"}
+            return
+        if analysis_input_fingerprint(job, profile) != args["input_fingerprint"]:
+            row.status = "stale_preview"
+            row.result = {**row.result, "reason": "JD 已变化，请重新生成预览。"}
+            return
+        content = artifact.content
+        record = await s.scalar(select(JobAnalysisRecord).where(
+            JobAnalysisRecord.user_id == row.user_id, JobAnalysisRecord.job_id == job.id).with_for_update())
+        if record is None:
+            record = JobAnalysisRecord(user_id=row.user_id, job_id=job.id, content=content)
+            s.add(record)
+        else:
+            record.version += 1
+            record.content = content
+        await s.flush()
+        artifact.business_record_id = record.id
+        row.status = "executed"
+        row.result = {**row.result, "job_analysis_id": str(record.id), "version": record.version}

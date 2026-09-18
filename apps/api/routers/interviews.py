@@ -47,6 +47,7 @@ async def start_interview(
             request.user_id,
             job_id=request.job_id,
             target_role=request.target_role,
+            mode=request.mode,
             max_questions=request.max_questions,
         )
     )
@@ -67,7 +68,7 @@ async def answer_interview(
     request: AnswerRequest,
     service: Annotated[InterviewService, Depends(get_interview_service)],
 ) -> AnswerResponse:
-    return _answer_response(await service.answer(request.user_id, session_id, request.answer))
+    return _answer_response(await service.answer(request.user_id, session_id, request.answer, request.request_id))
 
 
 @router.post("/{session_id}/complete", response_model=ReportResponse)
@@ -123,6 +124,7 @@ def _session_response(session: InterviewSession) -> SessionResponse:
         user_id=session.user_id,
         job_id=session.job_id,
         target_role=session.target_role,
+        mode=session.mode,
         status=session.status,
         max_questions=session.max_questions,
         base_question_count=session.base_question_count,

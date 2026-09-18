@@ -2,12 +2,16 @@
 
 import uuid
 
+import httpx
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
+from job_radar.agent_tasks.contracts import Plan
 from job_radar.agent_tasks.graph import TaskGraph, initial_task
 from job_radar.agent_tasks.registry import validate_call
+from job_radar.llm.runtime import RuntimeModelGateway
+from job_radar.llm.settings import ModelSettingsStore, RuntimeModelSettings
 
 
 class Repository:
@@ -25,8 +29,8 @@ class Repository:
     async def finish_step(self, task_id, key, result):
         self.steps[key] = result
 
-    async def preview(self, user_id, task_id, preview_id, arguments):
-        return {"id": str(preview_id), "arguments": arguments, "status": "pending"}
+    async def preview(self, user_id, task_id, preview_id, arguments, *, tool):
+        return {"id": str(preview_id), "tool": tool, "arguments": arguments, "status": "pending"}
 
     async def confirm(self, user_id, task_id, preview_id, approved):
         self.confirmations.append(approved)
@@ -37,7 +41,7 @@ class Executor:
     def __init__(self):
         self.calls = []
 
-    async def read(self, user_id, agent, name, arguments, goal):
+    async def read(self, user_id, agent, name, arguments, goal, *, task_id, budget):
         self.calls.append((agent, name, arguments))
         return {"tool": name, "data": {"id": "verified-id"}}
 
@@ -62,9 +66,42 @@ def test_tool_policy_cannot_be_overridden(agent, tool, args):
         validate_call(agent, tool, args)
 
 
+def test_job_analysis_commit_requires_the_resume_evidence_role_and_an_artifact():
+    artifact_id = str(uuid.uuid4())
+    job_id = str(uuid.uuid4())
+    spec, args = validate_call(
+        "resume_evidence", "save_job_analysis", {"job_id": job_id, "artifact_id": artifact_id}
+    )
+    assert spec.requires_confirmation is True
+    assert args == {"job_id": job_id, "artifact_id": artifact_id}
+    with pytest.raises(ValueError):
+        validate_call("interview_prep", "save_job_analysis", {"job_id": job_id, "artifact_id": artifact_id})
+
+
+def test_mock_interview_tools_are_session_scoped_and_do_not_require_confirmation():
+    job_id = str(uuid.uuid4())
+    spec, args = validate_call(
+        "interview_prep",
+        "start_mock_interview",
+        {"job_id": job_id, "mode": "hybrid", "max_questions": 3},
+    )
+    assert spec.effect == "local_write"
+    assert spec.requires_confirmation is False
+    assert spec.counts_toward_role_budget is False
+    assert args["job_id"] == job_id
+    session_spec, session_args = validate_call(
+        "interview_prep", "answer_mock_interview",
+        {"session_id": str(uuid.uuid4()), "answer": "我负责了接口设计和测试。"},
+    )
+    assert session_spec.counts_toward_role_budget is False
+    assert session_args["answer"] == "我负责了接口设计和测试。"
+    with pytest.raises(ValueError):
+        validate_call("resume_evidence", "start_mock_interview", {"job_id": job_id})
+
+
 async def test_role_budget_stops_endless_calls_and_returns_partial_summary():
     class Model:
-        async def generate_json(self, system_prompt, payload):
+        async def generate_json(self, system_prompt, payload, *, budget=None):
             if payload["operation"] == "agent_coordinate":
                 return {"agents": ["interview_prep", "resume_evidence"]}
             return {"action": "call_tool", "tool": "search_knowledge", "arguments": {"query": str(uuid.uuid4())}}
@@ -78,7 +115,7 @@ async def test_role_budget_stops_endless_calls_and_returns_partial_summary():
 
 async def test_failure_budget_denies_model_requests_without_executing():
     class Model:
-        async def generate_json(self, system_prompt, payload):
+        async def generate_json(self, system_prompt, payload, *, budget=None):
             if payload["operation"] == "agent_coordinate":
                 return {"agents": ["interview_prep"]}
             return {"action": "call_tool", "tool": "prepare_application"}
@@ -91,7 +128,7 @@ async def test_failure_budget_denies_model_requests_without_executing():
 
 async def test_only_validated_citation_ids_reach_artifacts():
     class Model:
-        async def generate_json(self, system_prompt, payload):
+        async def generate_json(self, system_prompt, payload, *, budget=None):
             if payload["operation"] == "agent_coordinate":
                 return {"agents": ["resume_evidence"]}
             if not payload["observations"]:
@@ -105,7 +142,7 @@ async def test_only_validated_citation_ids_reach_artifacts():
 
 async def test_confirmation_interrupt_never_writes_before_resume():
     class Model:
-        async def generate_json(self, system_prompt, payload):
+        async def generate_json(self, system_prompt, payload, *, budget=None):
             if payload["operation"] == "agent_coordinate":
                 return {"agents": ["application_planner"]}
             if not payload["observations"]:
@@ -128,7 +165,7 @@ async def test_confirmation_interrupt_never_writes_before_resume():
 async def test_format_repair_is_attempted_only_once():
     class Model:
         calls = 0
-        async def generate_json(self, system_prompt, payload):
+        async def generate_json(self, system_prompt, payload, *, budget=None):
             self.calls += 1
             return {"invalid": True}
     model = Model()
@@ -137,3 +174,92 @@ async def test_format_repair_is_attempted_only_once():
     assert model.calls == 2
     assert result["status"] == "complete"
     assert result["issues"]
+
+
+@pytest.mark.parametrize("responses,remaining,success,expected_calls", [
+    (["not JSON", '{"agents": ["interview_prep"]}'], 24, True, 2),
+    (['{"invalid": true}', '{"agents": ["interview_prep"]}'], 24, True, 2),
+    (["not JSON", '{"invalid": true}'], 24, False, 2),
+    (["not JSON", "still not JSON"], 24, False, 2),
+    (["not JSON"], 1, False, 1),
+    (['{"agents": ["interview_prep"]}'], 1, True, 1),
+    ([], 0, False, 0),
+])
+async def test_real_gateway_repairs_within_task_budget_and_replays_usage(
+    tmp_path, responses, remaining, success, expected_calls,
+):
+    calls = []
+
+    def handler(request):
+        content = responses[len(calls)]
+        calls.append(request)
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": content}}],
+            "usage": {"prompt_tokens": 11, "completion_tokens": 6, "total_tokens": 17},
+        })
+
+    store = ModelSettingsStore(str(tmp_path / "models.json"))
+    store.save(RuntimeModelSettings(
+        chat_provider="custom", chat_base_url="https://provider.test/v1", chat_model="chat",
+    ))
+    gateway = RuntimeModelGateway(store, client=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    repo = Repository()
+    task = TaskGraph(gateway, Executor(), repo, InMemorySaver())
+    config = {"configurable": {"thread_id": str(uuid.uuid4()), "user_id": str(uuid.uuid4())}}
+    state = initial_task("准备面试")
+    state["model_calls"] = 24 - remaining
+    try:
+        result, changes = await task.model(state, Plan, "agent_coordinate", {}, config)
+        assert (result is not None) is success
+        assert len(calls) == expected_calls
+        assert changes["model_calls"] == state["model_calls"] + expected_calls
+        assert sum(item["tokens"] or 0 for item in changes["traces"]) == expected_calls * 17
+        assert sum(item["input_tokens"] or 0 for item in changes["traces"]) == expected_calls * 11
+        assert sum(item["output_tokens"] or 0 for item in changes["traces"]) == expected_calls * 6
+        if remaining == 1 and not success:
+            assert "预算耗尽" in changes["issues"][0]
+
+        replay, recovered = await task.model(state, Plan, "agent_coordinate", {}, config)
+        assert replay == result
+        assert recovered["model_calls"] == changes["model_calls"]
+        assert len(calls) == expected_calls
+    finally:
+        await gateway.close()
+
+
+async def test_agent_task_automatically_injects_relevant_memory_context():
+    class MemoryRecall:
+        async def recall_for_agent(self, user_id, query):
+            return [{
+                "id": str(uuid.uuid4()),
+                "kind": "preference",
+                "content": "理想城市是上海，优先考虑上海及周边岗位。",
+            }]
+
+    class Model:
+        def __init__(self):
+            self.payloads = []
+
+        async def generate_json(self, system_prompt, payload, *, budget=None):
+            self.payloads.append(payload)
+            if payload["operation"] == "agent_coordinate":
+                return {"agents": ["application_planner"]}
+            return {"action": "finish", "summary": "已根据长期偏好完成规划。"}
+
+    repo, executor, saver = Repository(), Executor(), InMemorySaver()
+    model = Model()
+    graph = TaskGraph(
+        model, executor, repo, saver, memory_recall=MemoryRecall()
+    ).graph
+    result = await graph.ainvoke(
+        initial_task("筛选适合我的 AI Agent 岗位"),
+        {"configurable": {"thread_id": str(uuid.uuid4()), "user_id": str(uuid.uuid4())}},
+    )
+
+    assert result["memory_context"][0]["content"].startswith("理想城市是上海")
+    assert result["artifacts"][0]["summary"] == "已根据长期偏好完成规划。"
+    assert model.payloads[0]["memory_context"] == result["memory_context"]
+    assert all(payload["memory_context"] for payload in model.payloads)
+    assert result["traces"]
+    assert result["traces"][0]["kind"] == "model"
+    assert result["traces"][0]["input_chars"] > 0

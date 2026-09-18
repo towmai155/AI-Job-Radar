@@ -7,7 +7,7 @@ import uuid
 from collections import Counter
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from job_radar.db.models import (
@@ -19,6 +19,7 @@ from job_radar.db.models import (
 )
 from job_radar.interviews.domain import (
     DimensionScores,
+    InterviewMode,
     InterviewQuestion,
     InterviewReport,
     InterviewSession,
@@ -65,6 +66,19 @@ class InterviewRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
+    async def lock_answer(self, session_id: uuid.UUID, request_id: uuid.UUID) -> None:
+        """Serialize request replay and answers until the enclosing UoW exits.
+
+        Transaction advisory locks also work across API workers and release on
+        failure/cancellation. Request first, session second is the fixed order.
+        """
+        for kind, value in (("request", request_id), ("session", session_id)):
+            lock_id = uuid.uuid5(uuid.NAMESPACE_URL, f"job-radar-interview:{kind}:{value}")
+            await self._session.execute(
+                text("SELECT pg_advisory_xact_lock(:key)"),
+                {"key": int.from_bytes(lock_id.bytes[:8], "big", signed=True)},
+            )
+
     async def seed_questions(self) -> tuple[int, int]:
         result = await self._session.execute(select(InterviewQuestionRecord.question_hash))
         existing = set(result.scalars().all())
@@ -88,6 +102,30 @@ class InterviewRepository:
         await self._session.flush()
         return created, len(QUESTIONS)
 
+    async def ensure_question(self, item: InterviewQuestion) -> InterviewQuestion:
+        """Persist a generated question once so interview turns keep an FK."""
+        digest = hashlib.sha256(item.question.strip().encode("utf-8")).hexdigest()
+        result = await self._session.execute(
+            select(InterviewQuestionRecord).where(InterviewQuestionRecord.question_hash == digest)
+        )
+        record = result.scalar_one_or_none()
+        if record is None:
+            record = InterviewQuestionRecord(
+                question_hash=digest,
+                category=item.category,
+                question=item.question.strip(),
+                difficulty=item.difficulty,
+                skills=list(item.skills),
+                reference_points=list(item.reference_points),
+                follow_ups=list(item.follow_ups),
+            )
+            self._session.add(record)
+            await self._session.flush()
+        elif len(item.follow_ups) > len(record.follow_ups):
+            record.follow_ups = list(dict.fromkeys([*record.follow_ups, *item.follow_ups]))[:3]
+            await self._session.flush()
+        return _question(record)
+
     async def list_questions(self) -> list[InterviewQuestion]:
         result = await self._session.execute(
             select(InterviewQuestionRecord).order_by(
@@ -106,6 +144,7 @@ class InterviewRepository:
         *,
         job_id: uuid.UUID | None,
         target_role: str,
+        mode: InterviewMode,
         max_questions: int,
     ) -> InterviewSessionRecord:
         await self._ensure_user(user_id)
@@ -113,6 +152,7 @@ class InterviewRepository:
             user_id=user_id,
             job_id=job_id,
             target_role=target_role,
+            mode=mode.value,
             status=InterviewStatus.ACTIVE,
             max_questions=max_questions,
             base_question_count=0,
@@ -157,6 +197,7 @@ class InterviewRepository:
         turn_id: uuid.UUID,
         *,
         answer: str,
+        request_id: uuid.UUID,
         evaluation: EvaluationPayload,
         total_score: int,
         evidence_chunk_ids: tuple[uuid.UUID, ...],
@@ -165,6 +206,7 @@ class InterviewRepository:
         if record is None:
             raise LookupError("interview turn not found")
         record.answer = answer
+        record.answer_request_id = request_id
         record.scores = {
             "technical": evaluation.technical,
             "communication": evaluation.communication,
@@ -179,6 +221,12 @@ class InterviewRepository:
         record.answered_at = datetime.now(UTC)
         await self._session.flush()
         return _turn(record)
+
+    async def get_turn_by_request(self, user_id: uuid.UUID, request_id: uuid.UUID) -> InterviewTurn | None:
+        result = await self._session.execute(select(InterviewTurnRecord).join(InterviewSessionRecord).where(
+            InterviewTurnRecord.answer_request_id == request_id, InterviewSessionRecord.user_id == user_id))
+        record = result.scalar_one_or_none()
+        return _turn(record) if record else None
 
     async def get_session_record(
         self, user_id: uuid.UUID, session_id: uuid.UUID
@@ -203,6 +251,7 @@ class InterviewRepository:
             user_id=record.user_id,
             job_id=record.job_id,
             target_role=record.target_role,
+            mode=InterviewMode(record.mode or InterviewMode.HYBRID.value),
             status=InterviewStatus(record.status),
             max_questions=record.max_questions,
             base_question_count=record.base_question_count,

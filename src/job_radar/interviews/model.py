@@ -1,5 +1,20 @@
 """Validated model payloads used by interview evaluation and reporting."""
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
+
+
+class GeneratedQuestionPayload(BaseModel):
+    """Strict contract for one model-generated interviewer question."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=8, max_length=1000)
+    category: str = Field(min_length=1, max_length=80)
+    difficulty: Literal["easy", "medium", "hard"] = "medium"
+    skills: list[str] = Field(default_factory=list, max_length=8)
+    reference_points: list[str] = Field(default_factory=list, max_length=8)
+    follow_ups: list[str] = Field(default_factory=list, max_length=3)
 
 
 class EvaluationPayload(BaseModel):

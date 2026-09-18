@@ -108,7 +108,7 @@ class EmptyRetrievalService(RagService):
         super().__init__(lambda: None, FakeEmbedding(), rewriter, Settings())  # type: ignore[arg-type]
         self.retrieval_calls = 0
 
-    async def _retrieve(self, user_id, queries, document_types):  # type: ignore[no-untyped-def]
+    async def _retrieve(self, user_id, queries, document_types, budget):  # type: ignore[no-untyped-def]
         self.retrieval_calls += 1
         return [[]], {}, {}, {}
 

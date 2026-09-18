@@ -8,6 +8,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from job_radar.llm.budget import TaskBudgetContext
 from job_radar.llm.runtime import (
     ModelProviderError,
     RuntimeModelGateway,
@@ -82,6 +83,28 @@ async def test_gateway_calls_chat_and_embedding_endpoints(tmp_path: Path) -> Non
     assert all(len(vector) == 512 for vector in vectors)
     assert result == {"ok": True}
     assert calls == ["/v1/embeddings", "/v1/chat/completions"]
+
+
+@pytest.mark.asyncio
+async def test_gateway_reconciles_provider_token_usage_to_task_budget(tmp_path: Path) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": '{"ok": true}'}}],
+                "usage": {"prompt_tokens": 11, "completion_tokens": 6, "total_tokens": 17},
+            },
+        )
+
+    store = ModelSettingsStore(str(tmp_path / "settings.json"))
+    store.save(RuntimeModelSettings(chat_provider="custom", chat_base_url="https://api.example.test/v1", chat_model="chat"))
+    gateway = RuntimeModelGateway(store, client=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    budget = TaskBudgetContext()
+    assert await gateway.generate_json("json", {"expected_output": {"ok": True}}, budget=budget) == {"ok": True}
+    assert budget.view()["tokens"] == 17
+    assert budget.view()["input_tokens"] == 11
+    assert budget.view()["output_tokens"] == 6
+    await gateway.close()
 
 
 @pytest.mark.asyncio

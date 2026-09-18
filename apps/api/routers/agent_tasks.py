@@ -30,6 +30,11 @@ async def get_task(task_id: uuid.UUID, user_id: uuid.UUID, service: Service) -> 
     return await service.repo.get(user_id, task_id)
 
 
+@router.delete("/{task_id}", status_code=204)
+async def delete_task(task_id: uuid.UUID, user_id: uuid.UUID, service: Service) -> None:
+    await service.delete(user_id, task_id)
+
+
 @router.post("/{task_id}/resume", response_model=TaskView)
 async def resume(task_id: uuid.UUID, request: ResumeTask, service: Service) -> dict:
     return await service.resume(task_id, request)

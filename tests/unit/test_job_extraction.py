@@ -10,7 +10,7 @@ from job_radar.jobs.service import JobService
 
 
 class _ExtractionModel:
-    async def generate_json(self, system_prompt: str, payload: dict[str, Any]) -> dict[str, Any]:
+    async def generate_json(self, system_prompt: str, payload: dict[str, Any], *, budget=None) -> dict[str, Any]:
         assert payload["operation"] == "extract_job_requirements"
         return {
             "skill_tags": ["Python", "Postgres", "Python", "", "x" * 81],

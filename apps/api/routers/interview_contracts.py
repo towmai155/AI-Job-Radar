@@ -5,6 +5,8 @@ import uuid
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from job_radar.interviews.domain import InterviewMode
+
 
 class SeedResponse(BaseModel):
     created: int
@@ -17,6 +19,7 @@ class StartRequest(BaseModel):
     user_id: uuid.UUID
     job_id: uuid.UUID | None = None
     target_role: str | None = Field(default=None, min_length=1, max_length=240)
+    mode: InterviewMode = InterviewMode.HYBRID
     max_questions: int = Field(default=5, ge=1, le=10)
 
 
@@ -24,6 +27,7 @@ class AnswerRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     user_id: uuid.UUID
+    request_id: uuid.UUID = Field(default_factory=uuid.uuid4)
     answer: str = Field(min_length=1, max_length=10_000)
 
 
@@ -60,6 +64,7 @@ class SessionResponse(BaseModel):
     user_id: uuid.UUID
     job_id: uuid.UUID | None
     target_role: str
+    mode: InterviewMode
     status: str
     max_questions: int
     base_question_count: int

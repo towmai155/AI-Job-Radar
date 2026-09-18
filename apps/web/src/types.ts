@@ -90,6 +90,7 @@ export type InterviewTurn = {
 export type InterviewSession = {
   id: string
   job_id: string | null
+  mode: "hybrid" | "curated"
   status: string
   target_role: string
   current_prompt: string | null

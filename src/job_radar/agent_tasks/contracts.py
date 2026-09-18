@@ -8,6 +8,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from job_radar.interviews.domain import InterviewMode
+
 Role = Literal["interview_prep", "resume_evidence", "application_planner"]
 
 
@@ -23,6 +25,14 @@ class JobArgs(Contract):
     job_id: uuid.UUID
 
 
+class ResumeOptimizationArgs(JobArgs):
+    resume_document_id: uuid.UUID
+
+
+class SaveJobAnalysisArgs(JobArgs):
+    artifact_id: uuid.UUID
+
+
 class SearchArgs(Contract):
     query: str = Field(min_length=2, max_length=1000)
 
@@ -30,6 +40,23 @@ class SearchArgs(Contract):
 class DraftArgs(JobArgs):
     content: str = Field(min_length=1, max_length=8000)
     reason: str = Field(min_length=1, max_length=600)
+
+
+class StartMockInterviewArgs(Contract):
+    """Arguments for starting an internal, resumable mock interview."""
+
+    job_id: uuid.UUID | None = None
+    target_role: str | None = Field(default=None, min_length=1, max_length=240)
+    mode: InterviewMode = InterviewMode.HYBRID
+    max_questions: int = Field(default=3, ge=1, le=10)
+
+
+class InterviewSessionArgs(Contract):
+    session_id: uuid.UUID
+
+
+class AnswerMockInterviewArgs(InterviewSessionArgs):
+    answer: str = Field(min_length=1, max_length=10_000)
 
 
 class ToolOutput(Contract):
@@ -79,8 +106,10 @@ class ResumeTask(Contract):
 class PreviewView(Contract):
     id: uuid.UUID
     tool: str
-    arguments: DraftArgs
-    status: Literal["pending", "executed", "expired", "rejected"]
+    # A preview is a generic immutable command envelope.  M5 only creates
+    # artifacts; M6 registers the job-analysis commit command.
+    arguments: dict[str, Any]
+    status: Literal["pending", "executed", "expired", "rejected", "stale_preview"]
     expires_at: datetime
     reversible: bool
     result: dict[str, Any]
@@ -104,12 +133,50 @@ class BudgetView(Contract):
     active_seconds: float
 
 
+class MemoryContextView(Contract):
+    id: uuid.UUID
+    kind: str = Field(max_length=32)
+    content: str = Field(max_length=500)
+
+
+class TraceView(Contract):
+    kind: Literal["model", "tool"]
+    name: str = Field(max_length=120)
+    status: Literal["complete", "failed", "cached"]
+    active_seconds: float = 0.0
+    input_chars: int = 0
+    output_chars: int = 0
+    tokens: int | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    usage_state: Literal["known", "unknown", "partial", "none"] = "none"
+    error: str | None = None
+
+
+class ObservabilityView(Contract):
+    traces: list[TraceView] = Field(default_factory=list, max_length=100)
+    model_attempts: int = 0
+    tool_attempts: int = 0
+    failures: int = 0
+    cached_steps: int = 0
+    active_seconds: float = 0.0
+    model_active_seconds: float = 0.0
+    tool_active_seconds: float = 0.0
+    tokens: int | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    usage_state: Literal["known", "unknown", "partial", "none"] = "none"
+    memory_count: int = 0
+
+
 class TaskResultView(Contract):
     summary: str = ""
     error: str | None = None
     artifacts: list[Artifact] = Field(default_factory=list)
     issues: list[str] = Field(default_factory=list)
     pending: list[PendingView] = Field(default_factory=list)
+    memories: list[MemoryContextView] = Field(default_factory=list)
+    observability: ObservabilityView | None = None
     budget: BudgetView | None = None
 
 

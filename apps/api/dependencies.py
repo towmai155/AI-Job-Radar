@@ -6,6 +6,7 @@ from collections.abc import Callable
 
 from fastapi import Request
 
+from job_radar.agent_tasks.artifacts import ProfessionalArtifactStore
 from job_radar.agent_tasks.registry import ToolExecutor
 from job_radar.agent_tasks.service import AgentTaskService
 from job_radar.applications.service import ApplicationService
@@ -106,9 +107,26 @@ def get_interview_prep_service(request: Request) -> InterviewPrepService:
 
 def get_agent_task_service(request: Request) -> AgentTaskService:
     uow = _uow_factory(request)
-    executor = ToolExecutor(InterviewPrepTools(uow, get_rag_service(request)), ApplicationService(uow), ReadOnlyQaTools(uow))
-    return AgentTaskService(uow, request.app.state.model_gateway, executor,
-                            request.app.state.settings.database_url)
+    memory = get_memory_service(request)
+    interview_service = InterviewService(
+        uow,
+        get_rag_service(request),
+        request.app.state.interview_llm,
+    )
+    executor = ToolExecutor(
+        InterviewPrepTools(uow, get_rag_service(request)), ApplicationService(uow), ReadOnlyQaTools(uow),
+        job_analyses=JobAnalysisService(uow, request.app.state.model_gateway),
+        resume_optimizations=ResumeOptimizationService(uow, request.app.state.model_gateway),
+        artifacts=ProfessionalArtifactStore(uow),
+        interview_service=interview_service,
+    )
+    return AgentTaskService(
+        uow,
+        request.app.state.model_gateway,
+        executor,
+        request.app.state.settings.database_url,
+        memory_recall=memory,
+    )
 
 
 def get_document_parser(request: Request) -> DocumentParser:

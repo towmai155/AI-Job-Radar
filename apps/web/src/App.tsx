@@ -121,7 +121,7 @@ export default function App() {
           {view === "settings" && (
             <SettingsPage userId={userId} updateUserId={updateUserId} />
           )}
-          {view === "agent" && <KnowledgeQaPage userId={userId} />}
+          {view === "agent" && <KnowledgeQaPage userId={userId} onOpenJobAnalysis={() => setView("analysis")} />}
           {view === "knowledge" && <KnowledgePage userId={userId} />}
           {view === "interview" && <InterviewPage userId={userId} />}
         </div>

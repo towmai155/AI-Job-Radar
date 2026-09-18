@@ -7,7 +7,7 @@ import uuid
 import pytest
 
 from job_radar.interviews.domain import DimensionScores, InterviewQuestion
-from job_radar.interviews.model import EvaluationPayload, ReportPayload
+from job_radar.interviews.model import EvaluationPayload, GeneratedQuestionPayload, ReportPayload
 from job_radar.interviews.scoring import aggregate_score, average_dimensions, rank_questions
 from job_radar.interviews.seed import QUESTIONS
 from job_radar.llm.deterministic import DeterministicModel
@@ -83,3 +83,43 @@ async def test_deterministic_interview_marks_unrelated_answer_off_topic() -> Non
 
     assert result.is_off_topic is True
     assert result.relevance < 2
+
+
+def test_generated_question_payload_is_strict_and_bounded() -> None:
+    question = GeneratedQuestionPayload.model_validate(
+        {
+            "question": "请说明你如何验证这个 RAG 方案的效果。",
+            "category": "RAG",
+            "difficulty": "medium",
+            "skills": ["RAG", "Python"],
+            "reference_points": ["指标", "对照实验"],
+            "follow_ups": ["如果指标下降，你会先排查什么？"],
+        }
+    )
+
+    assert question.category == "RAG"
+    with pytest.raises(ValueError):
+        GeneratedQuestionPayload.model_validate(
+            {"question": "太短", "category": "RAG", "difficulty": "medium"}
+        )
+
+
+@pytest.mark.asyncio
+async def test_deterministic_hybrid_question_generation_is_structured() -> None:
+    raw = await DeterministicModel().generate_json(
+        "generate",
+        {
+            "operation": "generate_interview_question",
+            "target_role": "后端实习生",
+            "phase": "base",
+            "fallback_question": "请介绍一个你负责的 API 项目。",
+            "fallback_category": "项目表达",
+            "fallback_difficulty": "medium",
+            "fallback_skills": ["Python"],
+            "fallback_reference_points": ["职责", "结果"],
+        },
+    )
+
+    question = GeneratedQuestionPayload.model_validate(raw)
+    assert "后端实习生" in question.question
+    assert question.follow_ups

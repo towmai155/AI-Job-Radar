@@ -64,6 +64,26 @@ class AgentActionPreviewRecord(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class ProfessionalArtifactRecord(Base):
+    """Immutable generated professional content; it is not a business-table write."""
+
+    __tablename__ = "professional_artifacts"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    task_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("agent_tasks.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(64), index=True)
+    schema_version: Mapped[int] = mapped_column(default=1)
+    target: Mapped[dict] = mapped_column(JSONB, default=dict)
+    content: Mapped[dict] = mapped_column(JSONB)
+    content_hash: Mapped[str] = mapped_column(String(64), index=True)
+    business_record_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class AgentTaskEventRecord(Base):
     __tablename__ = "agent_task_events"
     __table_args__ = (UniqueConstraint("task_id", "event_key"),)
@@ -341,6 +361,7 @@ class InterviewSessionRecord(Base):
         UUID(as_uuid=True), ForeignKey("jobs.id", ondelete="SET NULL"), nullable=True, index=True
     )
     target_role: Mapped[str] = mapped_column(String(240))
+    mode: Mapped[str] = mapped_column(String(16), default="hybrid", server_default="hybrid")
     status: Mapped[str] = mapped_column(String(16), index=True)
     max_questions: Mapped[int] = mapped_column(default=5)
     base_question_count: Mapped[int] = mapped_column(default=0)
@@ -370,6 +391,7 @@ class InterviewTurnRecord(Base):
     depth: Mapped[int] = mapped_column(default=0)
     prompt: Mapped[str] = mapped_column(Text)
     answer: Mapped[str | None] = mapped_column(Text, nullable=True)
+    answer_request_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True, unique=True)
     scores: Mapped[dict[str, float] | None] = mapped_column(JSONB, nullable=True)
     total_score: Mapped[int | None] = mapped_column(nullable=True)
     feedback: Mapped[str | None] = mapped_column(Text, nullable=True)

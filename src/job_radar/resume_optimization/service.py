@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from job_radar.db.uow import SqlAlchemyUnitOfWork
 from job_radar.jobs.repository import JobRepository
+from job_radar.llm.budget import TaskBudgetContext
 from job_radar.llm.port import LLMPort
 from job_radar.llm.prompts import load_prompt
 from job_radar.llm.runtime import ModelProviderError
@@ -31,11 +32,24 @@ class ResumeOptimizationService:
         self._uow_factory = uow_factory
         self._llm = llm
 
+    async def list_candidates(self, user_id: uuid.UUID) -> list[dict[str, str]]:
+        """Only expose explicitly-labelled resume documents to an Agent."""
+        async with self._uow_factory() as uow:
+            assert uow.session is not None
+            documents = await RagRepository(uow.session).list_documents(user_id)
+        return [
+            {"id": str(document.id), "title": document.title}
+            for document in documents
+            if document.document_type == "resume" and is_resume_file(document.title, document.metadata)
+        ]
+
     async def generate(
         self,
         user_id: uuid.UUID,
         resume_document_id: uuid.UUID,
         job_id: uuid.UUID,
+        *,
+        budget: TaskBudgetContext | None = None,
     ) -> ResumeOptimizationResult:
         async with self._uow_factory() as uow:
             assert uow.session is not None
@@ -97,7 +111,7 @@ class ResumeOptimizationService:
                     ],
                     "warnings": ["string"],
                 },
-            },
+            }, budget=budget,
         )
         content = _parse_content(raw)
 

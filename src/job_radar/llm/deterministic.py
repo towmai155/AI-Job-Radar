@@ -5,24 +5,31 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from job_radar.llm.budget import TaskBudgetContext
 from job_radar.llm.port import LLMPort
 
 
 class DeterministicModel(LLMPort):
     """Offline stand-in that keeps the complete structured LLM path testable."""
 
-    async def generate_json(self, system_prompt: str, payload: dict[str, Any]) -> dict[str, Any]:
+    async def generate_json(self, system_prompt: str, payload: dict[str, Any], *, budget: TaskBudgetContext | None = None) -> dict[str, Any]:
+        if budget is not None:
+            budget.reserve(str(payload.get("operation", "generation")))
         operation = payload.get("operation")
         if operation == "agent_coordinate":
             goal = str(payload.get("goal", ""))
             agents = ["interview_prep", "resume_evidence"]
-            if any(word in goal for word in ("投递", "草稿")):
+            if any(word in goal for word in ("模拟面试", "开始面试", "逐题面试", "面试官")):
+                agents = ["interview_prep"]
+            elif any(word in goal for word in ("投递", "草稿")):
                 agents = ["application_planner"]
             return {"agents": agents}
         if operation == "agent_specialist":
             return self._agent_specialist(payload)
         if operation == "evaluate_answer":
             return self._evaluate(payload)
+        if operation == "generate_interview_question":
+            return self._generate_interview_question(payload)
         if operation == "build_report":
             return self._report(payload)
         if operation == "analyze_job":
@@ -58,6 +65,63 @@ class DeterministicModel(LLMPort):
             if payload.get("reply"):
                 return {"action": "finish", "summary": "尚未确定目标职位。", "gaps": ["请先导入或明确一个职位。"]}
             return {"action": "ask_user", "question": "请确认一个已导入职位的名称或 ID。"}
+        live_interview = role == "interview_prep" and any(
+            term in text for term in ("模拟面试", "开始面试", "逐题面试", "面试官", "真实面试")
+        )
+        if live_interview:
+            start_result = by_tool.get("start_mock_interview", {})
+            latest = observations[-1] if observations else {}
+            latest_tool = latest.get("tool")
+            latest_data = latest.get("data", {}) if isinstance(latest, dict) else {}
+            if not start_result:
+                return {
+                    "action": "call_tool",
+                    "tool": "start_mock_interview",
+                    "arguments": {"job_id": job["id"], "mode": "hybrid", "max_questions": 3},
+                }
+            start_data = start_result.get("data", {})
+            session = start_data.get("session", {}) if isinstance(start_data, dict) else {}
+            session_id = start_data.get("session_id") or session.get("id")
+            if not session_id:
+                return {"action": "finish", "summary": "模拟面试未能建立会话。", "gaps": ["缺少面试会话 ID。"]}
+            reply = str(payload.get("reply", "")).strip()
+            if latest_tool == "complete_mock_interview":
+                report = latest_data.get("report", {}) if isinstance(latest_data, dict) else {}
+                return {
+                    "action": "finish",
+                    "summary": str(report.get("summary", "模拟面试已完成，请查看本次评分和改进建议。")),
+                    "gaps": [str(item) for item in report.get("gaps", [])[:5]],
+                }
+            if reply and any(term in reply for term in ("结束面试", "结束", "停止面试", "先到这里")):
+                return {
+                    "action": "call_tool",
+                    "tool": "complete_mock_interview",
+                    "arguments": {"session_id": session_id},
+                }
+            if latest_tool == "answer_mock_interview" and not reply:
+                latest_report = latest_data.get("report") if isinstance(latest_data, dict) else None
+                latest_session = latest_data.get("session", {}) if isinstance(latest_data, dict) else {}
+                if latest_report or latest_session.get("status") == "COMPLETED":
+                    report = latest_report or {}
+                    return {
+                        "action": "finish",
+                        "summary": str(report.get("summary", "模拟面试已完成，请查看本次评分和改进建议。")),
+                        "gaps": [str(item) for item in report.get("gaps", [])[:5]],
+                    }
+                return {
+                    "action": "ask_user",
+                    "question": str(latest_data.get("next_prompt") or latest_session.get("current_prompt") or "请继续回答下一题。"),
+                }
+            if not reply:
+                return {
+                    "action": "ask_user",
+                    "question": str(session.get("current_prompt") or "请回答当前面试问题。"),
+                }
+            return {
+                "action": "call_tool",
+                "tool": "answer_mock_interview",
+                "arguments": {"session_id": session_id, "answer": reply},
+            }
         if "get_job_detail" not in by_tool:
             return {"action": "call_tool", "tool": "get_job_detail", "arguments": {"job_id": job["id"]}}
         if "get_profile" not in by_tool:
@@ -68,6 +132,17 @@ class DeterministicModel(LLMPort):
                     "job_id": job["id"], "content": f"希望了解 {job['title']} 岗位。个人经历与项目证据待补充。",
                     "reason": "根据用户目标整理本地草稿，供用户核对。"}}
             return {"action": "finish", "summary": "已处理本地草稿预览，请以确认结果为准。", "evidence": [job["id"]]}
+        wants_job_analysis = any(term in text for term in ("岗位分析", "分析岗位", "分析", "JD"))
+        if role == "resume_evidence" and wants_job_analysis:
+            if "generate_job_analysis" not in by_tool:
+                return {"action": "call_tool", "tool": "generate_job_analysis", "arguments": {"job_id": job["id"]}}
+            if "save_job_analysis" not in by_tool:
+                artifact = by_tool["generate_job_analysis"].get("data", {}).get("artifact", {})
+                artifact_id = artifact.get("id")
+                if artifact_id:
+                    return {"action": "call_tool", "tool": "save_job_analysis", "arguments": {
+                        "job_id": job["id"], "artifact_id": artifact_id}}
+            return {"action": "finish", "summary": "岗位分析预览已处理，请以确认结果为准。", "evidence": [job["id"]]}
         if "search_knowledge" not in by_tool:
             return {"action": "call_tool", "tool": "search_knowledge", "arguments": {"query": f"{job['title']} 项目经历 面试准备"}}
         return {"action": "finish", "summary": "围绕岗位要求准备项目证据和练习清单。",
@@ -381,6 +456,27 @@ class DeterministicModel(LLMPort):
             "gaps": ["缺少具体项目证据"] if evidence < 6 else [],
             "should_follow_up": should_follow_up and bool(suggested),
             "follow_up": suggested or None,
+        }
+
+    @staticmethod
+    def _generate_interview_question(payload: dict[str, Any]) -> dict[str, Any]:
+        """Keep local/fake mode on the same structured path as a real model."""
+        fallback = str(payload.get("fallback_question", "请介绍一个与你目标岗位最相关的项目。"))
+        role = str(payload.get("target_role", "目标岗位"))
+        phase = str(payload.get("phase", "base"))
+        question = f"结合你应聘{role}的经历，{fallback.rstrip('？?')}，请说明你的具体做法和结果。"
+        if phase == "follow_up":
+            question = f"你刚才提到“{fallback.rstrip('？?')}”。请进一步说明你如何验证这个决定的效果。"
+        category = str(payload.get("fallback_category", "通用"))
+        skills = [str(item) for item in payload.get("fallback_skills", [])][:8]
+        reference_points = [str(item) for item in payload.get("fallback_reference_points", [])][:8]
+        return {
+            "question": question,
+            "category": category,
+            "difficulty": str(payload.get("fallback_difficulty", "medium")),
+            "skills": skills,
+            "reference_points": reference_points or ["背景、个人职责、技术取舍和可验证结果"],
+            "follow_ups": ["你如何验证这个方案的效果？"],
         }
 
     @staticmethod

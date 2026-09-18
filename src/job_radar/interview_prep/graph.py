@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from job_radar.agent_tasks.registry import validate_call
 from job_radar.db.uow import SqlAlchemyUnitOfWork
+from job_radar.llm.budget import TaskBudgetContext
 from job_radar.llm.port import LLMPort
 from job_radar.llm.prompts import load_prompt
 from job_radar.rag.service import RagService
@@ -66,7 +67,7 @@ class InterviewPrepTools:
         self._rag = rag
 
     async def execute(
-        self, user_id: uuid.UUID, name: str, arguments: dict[str, str], goal: str
+        self, user_id: uuid.UUID, name: str, arguments: dict[str, str], goal: str, *, budget: TaskBudgetContext | None = None
     ) -> dict[str, object]:
         _, arguments = validate_call("interview_prep", name, arguments)
         if name == "list_jobs":
@@ -91,6 +92,7 @@ class InterviewPrepTools:
                     "career_guide",
                 ),
                 top_k=5,
+                budget=budget,
             )
             return {
                 "tool": name,
